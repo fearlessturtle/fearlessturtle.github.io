@@ -7,6 +7,25 @@ const V = 0.055, INK = '#241640', INK2 = '#33205a', SKIN = '#ffdccb', HAIR = ['#
 // '!' before a colour makes the cube glow, '~' makes it see-through light
 const FACES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((n) => { const u = [n[1], n[2], n[0]], w = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]]; return { n, q: [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].map(([a, b]) => n.map((v, i) => (v + a * u[i] + b * w[i]) / 2)) }; });
 
+const FRINGE = [6, 5, 6, 5, 6, 4, 0], FACE = 5; // how low the hair hangs, from the middle outwards; the layer of the face
+
+// What is painted on her face. Every copy of her shares it, and the browser remembers it.
+export const makeup = (() => {
+  const Q = 4, w = 10 * Q, h = 10 * Q, canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; const x = canvas.getContext('2d', { willReadFrequently: true }), texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.magFilter = texture.minFilter = THREE.NearestFilter; texture.generateMipmaps = false;
+  try { const old = localStorage.getItem('makeup'); if (old?.startsWith('data:image/png')) { const i = new Image(); i.onload = () => { x.drawImage(i, 0, 0); texture.needsUpdate = true; }; i.src = old; } } catch { /* private window */ }
+  const skin = (a, b) => { const i = Math.floor(a / Q) - 5, j = 9 - Math.floor(b / Q), s = i < 0 ? -1 - i : i; return s < 5 && j < FRINGE[s] + 3 && !(j === 0 && s > 3); };
+  return {
+    w, h, canvas, texture,
+    paint(t, from, to) {
+      const now = t.how === 'mist' ? x.getImageData(0, 0, w, h).data : null, n = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y))); for (let q = 1; q <= n; q++) { const cx = from.x + ((to.x - from.x) * q) / n, cy = from.y + ((to.y - from.y) * q) / n; for (let b = Math.floor(cy - t.size); b <= cy + t.size; b++) for (let a = Math.floor(cx - t.size); a <= cx + t.size; a++) {
+        const d = Math.hypot(a + 0.5 - cx, b + 0.5 - cy) / t.size; if (d > 1 || a < 0 || b < 0 || a >= w || b >= h || !skin(a, b)) continue; if (t.how === 'wipe') { x.clearRect(a, b, 1, 1); continue; }
+        if (t.how === 'dust') { if (Math.random() > 0.05) continue; x.globalAlpha = 1; x.fillStyle = ['#fff6c8', '#ffe08a', '#ffffff', '#ffc6e0'][Math.floor(Math.random() * 4)]; } else { x.globalAlpha = t.how === 'mist' ? 0.16 * (1 - d * 0.6) : 0.95; if (now && now[(b * w + a) * 4 + 3] > 150 && Math.random() > 0.3) x.globalAlpha *= 0.15; x.fillStyle = t.c; } x.fillRect(a, b, 1, 1);
+      } } x.globalAlpha = 1; texture.needsUpdate = true;
+    },
+    save() { try { localStorage.setItem('makeup', canvas.toDataURL()); } catch { /* private window */ } },
+  };
+})();
+
 export function makeHero(night) {
   const solid = new THREE.ShaderMaterial({ uniforms: { uNight: night }, vertexColors: true, vertexShader: 'varying vec3 vC,vN,vV; void main(){ vC=color; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vV=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader: `varying vec3 vC,vN,vV; uniform float uNight; void main(){ vec3 n=normalize(vN); float l=dot(n,normalize(vec3(-.45,.75,.5))); vec3 o=vC*mix(mix(vec3(.66,.58,.82),vec3(.50,.42,.82),uNight),vec3(1.04,1.,1.04),smoothstep(-.5,.75,l)); float rim=1.-clamp(dot(n,normalize(vV)),0.,1.); o+=mix(vec3(1.,.3,.8),vec3(.25,.8,1.),step(0.,n.x))*rim*rim*rim*uNight*.4; gl_FragColor=vec4(o,1.);\n#include <colorspace_fragment>\n}` });
@@ -35,18 +54,19 @@ export function makeHero(night) {
     const w = j < 2 ? 3 : 4; if (s >= w || k < -3 || k > 2 || (j > 7 && s > 2)) return; if (j > 8) return s < 2 && k > -2 && k < 2 ? SKIN : undefined; if (j === 8) return WHITE;
     if (k === 2) { if (j === 7 && s === 0) return '!' + CYAN; if ((j === 7 && s < 3) || (j === 6 && s > 0 && s < 3)) return PINK; if (s === 0) return '!' + PINK; } if (j === 0) return '!' + PINK; return j % 3 ? INK : INK2;
   });
-  const fringe = [6, 5, 6, 5, 6, 4, 0], FACE = 5; // how low the hair hangs, from the middle outwards
   const head = joint(chest, 0, 0.56, 0, [-9, 0, -7, 9, 18, 7], (i, j, k) => {
     const s = side(i);
     // headset: a band, two cups and cat ears
     if (s === 7 && j > 3 && j < 9 && k > -3 && k < 3) return k === 0 && j === 6 ? '!' + CYAN : WHITE; if (s === 8 && j > 4 && j < 8 && k > -2 && k < 2) return '!' + CYAN; if (k === -1 || k === 0) { if ((s === 7 && j < 12 && j > 3) || (j === 13 && s < 6) || (j === 12 && s === 6)) return WHITE; const e = j - 13; if (e > 0 && e < 5 && s >= 2 + Math.floor(e / 2) && s <= 6 - Math.ceil(e / 2)) return k === 0 && s === 4 && e < 4 ? '!' + PINK : WHITE; }
     if (s > 6 || j > 12 || k < -6 || k > FACE) return; const edge = (s > 5) + (j > 11 || j < 1) + (k > FACE - 1 || k < -5); if (edge > 1 || (j === 0 && (s > 3 || k < -2))) return; const hair = HAIR[j > 9 ? 0 : (i * 7 + j * 3) % 5 ? 0 : 1];
-    if (k === FACE) return j >= fringe[s] + 3 ? (j === 11 && s < 3 ? '#d9bcff' : hair) : s === 5 ? hair : SKIN; if (s > 4 || j > 9 || k < 1) return hair; return SKIN;
+    if (k === FACE) return j >= FRINGE[s] + 3 ? (j === 11 && s < 3 ? '#d9bcff' : hair) : s === 5 ? hair : SKIN; if (s > 4 || j > 9 || k < 1) return hair; return SKIN;
   });
   // the face is one flat layer of pixels, open or shut
   const EYES = { open: ['.AAA', '.WPA', '.WPP', '.PPP', '.QQ.'], shut: ['....', '....', '....', 'A..A', '.AA.'] }, INKS = { A: '#2a1140', W: '#ffffff', P: '#7a35e8', Q: '#ff86d8' };
   const face = (rows, extra) => joint(head, 0, 0, 0.004, [-7, 0, FACE, 7, 9, FACE + 1], (i, j) => { const s = side(i), row = rows[7 - j]; if (s > 0 && s < 5 && row) { const c = INKS[row[s - 1]]; if (c) return c; } if (j === 2 && s > 2 && s < 5) return '#ffa3b8'; if (extra && j === 1 && s < 1) return '#d0527c'; });
   const open = face(EYES.open, true), shut = face(EYES.shut, true); shut.visible = false;
+
+  const paint = new THREE.Mesh(new THREE.PlaneGeometry(10 * V, 10 * V), new THREE.ShaderMaterial({ uniforms: { uNight: night, uMap: { value: makeup.texture } }, transparent: true, depthWrite: false, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform sampler2D uMap; uniform float uNight; void main(){ vec4 c=texture2D(uMap,v); if(c.a<.02) discard; gl_FragColor=vec4(c.rgb*mix(1.,.86,uNight),c.a);\n#include <colorspace_fragment>\n}' })); paint.position.set(0, 5 * V, (FACE + 1) * V + 0.014); paint.frustumCulled = false; head.add(paint);
 
   const near = (pts, p) => { let best = 9, at = 0; for (let n = 0; n < pts.length - 1; n++) { const [a, b] = [pts[n], pts[n + 1]], d = b.map((v, m) => v - a[m]), u = THREE.MathUtils.clamp(p.reduce((q, v, m) => q + (v - a[m]) * d[m], 0) / d.reduce((q, v) => q + v * v, 0), 0, 1), l = Math.hypot(...p.map((v, m) => v - a[m] - d[m] * u)); if (l < best) { best = l; at = (n + u) / (pts.length - 1); } } return [best, at]; };
   const tails = [-1, 1].map((s) => joint(head, s * 0.33, 0.52, -0.1, [-12, -25, -7, 12, 4, 5], (i, j, k) => {
@@ -63,7 +83,7 @@ export function makeHero(night) {
 
   root.scale.setScalar(1.18); let phase = 0, blink = 2; const now = {}, sway = { x: 0, z: 0, vx: 0, vz: 0 }, last = new THREE.Vector3(), w = new THREE.Vector3(), inv = new THREE.Quaternion();
   return {
-    root,
+    root, face: paint,
     // act: 'ride', 'walk' or 'jump'. speed 0..1
     pose(dt, t, act, speed = 0, rise = 0) {
       phase += dt * (5 + speed * 8.5); const s = Math.sin(phase), c = Math.cos(phase), v = act === 'walk' ? speed : 0, idle = Math.sin(t * 1.9) * 0.03;
@@ -71,7 +91,7 @@ export function makeHero(night) {
         : act === 'jump' ? { hy: 0, lean: 0.1, head: -0.1, ll: -1, rl: 0.35, lz: -0.05, rz: 0.05, lk: 1.4, rk: 0.7, la: -2.4, ra: -2.1, az: 0.65, le: -0.3, re: -0.3 }
           : { hy: Math.abs(c) * 0.075 * v - 0.02 * v, lean: 0.17 * v + idle * 0.5, head: -0.1 * v + idle, ll: s * 0.95 * v, rl: -s * 0.95 * v, lz: -0.03, rz: 0.03, lk: 0.12 + Math.max(0, -c) * 1.35 * v, rk: 0.12 + Math.max(0, c) * 1.35 * v, la: -s * 0.95 * v + 0.05, ra: s * 0.95 * v + 0.05, az: 0.16 + 0.06 * v + idle, le: -0.25 - 1.05 * v, re: -0.25 - 1.05 * v };
       const k = 1 - Math.exp(-dt * (act === 'walk' && v > 0.2 ? 26 : 11)); for (const n in want) now[n] = (now[n] ?? want[n]) + (want[n] - (now[n] ?? want[n])) * k;
-      hips.position.y = 0.98 + now.hy; chest.rotation.x = now.lean; chest.rotation.y = s * 0.12 * v; hips.rotation.y = -s * 0.1 * v; head.rotation.x = now.head - now.lean * 0.6; head.rotation.y = act === 'walk' && !v ? Math.sin(t * 0.6) * 0.22 : 0; head.rotation.z = Math.sin(t * 0.8) * 0.035;
+      hips.position.y = 0.98 + now.hy; chest.rotation.x = now.lean; chest.rotation.y = s * 0.12 * v; hips.rotation.y = -s * 0.1 * v; head.rotation.x = now.head - now.lean * 0.6; head.rotation.y = act === 'walk' && !v ? Math.sin(t * 0.6) * 0.22 : 0; head.rotation.z = act === 'still' ? 0 : Math.sin(t * 0.8) * 0.035;
       legs[0].up.rotation.set(now.ll, 0, now.lz); legs[1].up.rotation.set(now.rl, 0, now.rz); legs[0].low.rotation.x = now.lk; legs[1].low.rotation.x = now.rk; arms[0].up.rotation.set(now.la, 0, -now.az); arms[1].up.rotation.set(now.ra, 0, now.az); arms[0].low.rotation.x = now.le; arms[1].low.rotation.x = now.re;
       // her hair lags behind, like on a spring
       root.getWorldPosition(w); const move = w.clone().sub(last).divideScalar(Math.max(dt, 0.008)); last.copy(w); if (move.length() > 80) move.set(0, 0, 0); move.applyQuaternion(root.getWorldQuaternion(inv).invert()); const gx = THREE.MathUtils.clamp(move.z * 0.055, -0.4, 1.15) - move.y * 0.02, gz = THREE.MathUtils.clamp(-move.x * 0.05, -0.6, 0.6);

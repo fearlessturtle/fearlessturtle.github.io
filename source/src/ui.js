@@ -48,11 +48,12 @@ function placesBody(go) {
 
 export const ui = {
   open: null,
-  init({ places = [], onStart, onGo, onClose, onNight, onSound, onReset, onEnter, onLeave, onApp }) {
+  init({ places = [], onStart, onGo, onClose, onNight, onSound, onReset, onEnter, onLeave, onApp, onLift }) {
     if (onApp) openApp = onApp;
     this.go = onGo; this.onClose = onClose;
     document.title = me.name; $('#name').textContent = me.name;
     $('#leave').onclick = onLeave;
+    for (const [id, k] of [['#rise', 'up'], ['#sink', 'down']]) { const b = $(id); b.onpointerdown = (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); onLift(k, true); }; b.onpointerup = b.onpointercancel = () => onLift(k, false); b.oncontextmenu = (e) => e.preventDefault(); }
     this.labels = Object.fromEntries(places.map((p) => { const b = el('button', { class: 'mark', tabindex: '-1', 'aria-label': p.title, 'data-name': p.title, onclick: () => onGo(p.id) }); $('#labels').append(b); return [p.id, b]; })); $('#places').onclick = () => this.show('projects');
     $('#cv').onclick = () => onGo('cv');
     if (me.cvUrl) $('#cv').replaceWith(el('a', { id: 'cv', class: 'pill icon', href: me.cvUrl, target: '_blank', rel: 'noopener', title: 'My CV', 'aria-label': 'My CV' }, ...$('#cv').childNodes));
@@ -76,8 +77,8 @@ export const ui = {
     const b = this.labels[id], show = front && !close && x > 40 && x < innerWidth - 40 && y > 70 && y < innerHeight - 90;
     b.classList.toggle('on', show); if (show) { b.style.translate = `calc(${x.toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 100%)`; }
   },
-  // E, or a tap: call the dragon and get back on
-  prompt(on) { const b = $('#prompt'); if (this.asked === on) return; this.asked = on; b.classList.toggle('on', on); b.tabIndex = on ? 0 : -1; },
+  // what E, or a tap on the button, does now: 'ride' the dragon, or 'land' and hop off
+  prompt(what) { const b = $('#prompt'); if (this.asked === what) return; this.asked = what; if (what) { b.dataset.state = what; b.setAttribute('aria-label', what === 'ride' ? 'Get on the dragon' : 'Land and get off'); } b.classList.toggle('on', !!what); b.tabIndex = what ? 0 : -1; },
   // a project that runs inside the site
   app(plot, onEnd) {
     const box = $('#inside'), frame = el('iframe', { src: plot.app, title: plot.title, allow: 'fullscreen' }); box.prepend(frame); box.hidden = false; setHash('#' + plot.id); frame.onload = () => frame.contentWindow?.focus();

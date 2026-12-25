@@ -72,3 +72,12 @@ kbd { font: 650 20px/1 "JetBrains Mono Variable", monospace; }
 #panel ul { list-style: none; padding-left: 0; } #panel li { padding-left: 1.6em; text-indent: -1.6em; } #panel li::before { content: "=> " / ""; color: var(--butter); font-weight: 700; }
 .tech b { color: var(--sky); font-weight: 600; } .tech { color: var(--butter); } .tech::before { content: "[ " / ""; color: var(--lilac); } .tech::after { content: " ]" / ""; color: var(--lilac); }
 .btn::after { content: "()" / ""; opacity: .55; font-weight: 500; } .mark::after { content: "<" attr(data-name) " />" / attr(data-name); }
+
+#prompt svg { display: none; } #prompt[data-state=land] .land, #prompt[data-state=ride] .ride { display: block; }
+/* up and down for the dragon: hold them */
+#lift { position: fixed; right: 22px; bottom: 34px; display: none; gap: 10px; flex-direction: column; } [data-act=fly] #lift { display: flex; } .reading #lift { display: none; }
+#lift button { width: 76px; height: 72px; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: 18px; border: 1px solid var(--ice); background: rgb(30 10 42 / .72); touch-action: none; user-select: none; -webkit-user-select: none; } #lift button:hover { background: rgb(74 24 88 / .92); } #lift button:active { background: var(--blue); color: #2a1038; } #lift svg { width: 30px; } #lift kbd { font-size: 13px; }
+@media (pointer: coarse) { #lift kbd { display: none; } }
+
+#prompt { bottom: 158px; } @media (pointer: coarse) { #prompt { bottom: 40px; } }
+#prompt[data-state=land] { left: auto; right: 112px; bottom: 34px; translate: 0 0; }

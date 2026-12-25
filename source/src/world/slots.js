@@ -37,8 +37,8 @@ export function makeSlots(lever) {
   draw(); document.fonts?.ready.then(draw);
   return {
     texture, state: g, shown,
-    drag(d) { g.held = true; g.pull = Math.max(0, Math.min(1, d)); }, // 0 is up, 1 is all the way down
-    drop() { if (!g.held) return; g.held = false; if (g.pull > 0.55) spin(); },
+    drag(d) { g.held = true; g.pull = Math.max(0, Math.min(1, d)); if (d < 0.5) g.fired = false; if (g.pull > 0.8 && !g.fired) { g.fired = true; spin(); audio.tone('triangle', 180, 90, 0.18, 0.2); } }, // 0 is up, 1 is all the way down
+    drop() { if (!g.held) return; g.held = false; if (g.pull > 0.4 && !g.fired) spin(); g.fired = false; },
     press() { if (!g.auto && !g.spinning) g.auto = 1; },
     step(dt) {
       g.t += dt; g.win = Math.max(0, g.win - dt);

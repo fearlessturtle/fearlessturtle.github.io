@@ -7,6 +7,8 @@ export const audio = {
   // songs for the sofa. Asking for music turns the sound on.
   get music() { return music; },
   playMusic() { if (!this.on) this.toggle(); music ??= makeMusic(ctx, out); music.start(); },
+  // the buttons of the music player
+  musicKey(k) { if (k === 'play' && music?.playing && this.on) return music.stop(); if (music && k !== 'play') music.skip(k === 'next' ? 1 : -1); this.playMusic(); },
   on: false,
   toggle() {
     if (!ctx) {
