@@ -3,15 +3,12 @@
 import * as THREE from 'three';
 import { Kit, rng } from './kit.js';
 import { paint, plush } from './room.js';
+import { VOLUMES } from '../book.js';
 
 const FONT = 'Consolas, "Cascadia Code Variable", monospace', H = Math.PI / 2, HAND = 2.4;
 const smooth = (x) => x * x * (3 - 2 * x), rand = (a, b) => a + Math.random() * (b - a), pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 const PINKS = ['#ff8fc4', '#ffb4d8', '#c6a6ff'], PASTEL = ['#ffb4d8', '#c6b6ff', '#a9dcff', '#b4efd4', '#ffe0a8'];
-const NOVELS = [
-  { c: '#fffaf4', ink: '#6a4f9a', title: ['Frankenstein'], by: 'Mary Shelley', line: 'Beware; for I am fearless, and therefore powerful.' },
-  { c: '#d2f0e4', ink: '#2f6a55', title: ['Pride and', 'Prejudice'], by: 'Jane Austen', line: 'You must allow me to tell you how ardently I admire and love you.' },
-  { c: '#f8bad6', ink: '#8a2f5c', title: ['Jane Eyre'], by: 'Charlotte Brontë', line: 'I am no bird; and no net ensnares me.' },
-];
+const NOVELS = [['frankenstein', '#fffaf4', ['Frankenstein']], ['pride', '#d2f0e4', ['Pride and', 'Prejudice']], ['eyre', '#f8bad6', ['Jane Eyre']]].map(([id, c, title]) => ({ ...VOLUMES[id], id, c, title }));
 const wrap = (x, text, w) => { const out = ['']; for (const word of text.split(' ')) { const t = (out[out.length - 1] + ' ' + word).trim(); if (x.measureText(t).width > w) out.push(word); else out[out.length - 1] = t; } return out; };
 
 export function makeThings(scene, hot) {
@@ -45,14 +42,14 @@ export function makeThings(scene, hot) {
     thing('cup', g, [3.35, 3.43, 0.75], { size: 1.3, tilt: [0.66, 0.5, 0], level: 4, act(t) { if (t.level > 0) { t.level--; t.sip = 1; for (let i = 0; i < 3; i++) beep('sine', 260 + i * 60, 180, 0.09, 0.16, 0.2 + i * 0.14); } else { t.level = 4; beep('sine', 300, 900, 0.7, 0.12); spray(8, 'heart', PINKS, spotOn(t, 0, 0.3, 0)); } },
       step(t, dt, inHand) { const y = -0.19 + t.level * 0.0875; drink.position.y += (y - drink.position.y) * Math.min(1, dt * 4); drink.scale.setScalar(0.9 + (drink.position.y + 0.2) * 0.25); t.sip = Math.max(0, (t.sip ?? 0) - dt / 1.1); t.lean = Math.sin(smooth(t.sip) * Math.PI) * 0.75; t.steam = (t.steam ?? 0) - dt; if (t.level && t.steam < 0) { t.steam = inHand ? 0.22 : 0.7; puff('ball', '#ffffff', spotOn(t, rand(-0.1, 0.1), 0.26, rand(-0.1, 0.1)), new THREE.Vector3(rand(-0.06, 0.06), 0.35, 0), { size: 0.045, len: 1.3, alpha: 0.16 }); } } }); }
 
-  // three novels; the cover opens on a line
+  // three novels; the cover opens on a line, and then the whole book opens to read
   const novels = NOVELS.map((n, i) => {
     const k = new Kit(), w = 1.05, l = 1.5, T = 0.15; k.box(w, 0.025, l, n.c, 0, -T / 2, 0, { round: 0.01 }); k.box(0.03, T, l, n.c, -w / 2 + 0.015, -T / 2, 0, { round: 0.01 }); k.box(w - 0.06, T - 0.05, l - 0.06, '#fffdf6', 0.01, -T / 2 + 0.025, 0, { round: 0.008 });
     const g = k.build(), sheet = (draw) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-H), new THREE.MeshStandardMaterial({ roughness: 0.85, map: paint(420, 600, draw) })); return m; };
     const page = sheet((x, W, L) => { x.fillStyle = '#fffdf6'; x.fillRect(0, 0, W, L); x.fillStyle = SEE; x.textAlign = 'center'; x.font = `34px ${FONT}`; const rows = wrap(x, n.line, 340); rows.forEach((r, j) => x.fillText(r, W / 2, L / 2 - (rows.length - 1) * 24 + j * 48 - 20)); x.fillStyle = n.ink; x.font = `24px ${FONT}`; x.fillText(n.by, W / 2, L - 70, 360); });
     page.scale.set(w - 0.07, 1, l - 0.07); page.position.set(0.01, T / 2 - 0.022, 0); g.add(page);
     const lid = new THREE.Group(), kl = new Kit(); kl.box(w, 0.022, l, n.c, w / 2, 0, 0, { round: 0.01 }); lid.add(kl.build()); lid.position.set(-w / 2, T / 2 - 0.018, 0); const front = sheet((x, W, L) => { x.fillStyle = n.c; x.fillRect(0, 0, W, L); x.strokeStyle = n.ink; x.lineWidth = 5; x.strokeRect(24, 24, W - 48, L - 48); x.fillStyle = n.ink; x.textAlign = 'center'; x.font = `700 48px ${FONT}`; n.title.forEach((r, j) => x.fillText(r, W / 2, 210 + j * 60, 340)); x.font = '60px sans-serif'; x.fillText('♥', W / 2, 400); x.font = `28px ${FONT}`; x.fillText(n.by, W / 2, 520, 340); }); front.scale.set(w - 0.01, 1, l - 0.01); front.position.set(w / 2, 0.024, 0); lid.add(front); g.add(lid);
-    return thing('novel' + i, g, [-4.85, 3.255 + i * 0.16, -0.1], { turn: H + 0.14 * (i - 1) + 0.1, size: 0.82, tilt: [H - 0.15, 0, 0], shift: [0.22, 0], wait: 1.3, act(t) { t.open = !t.open; beep('triangle', 900, 300, 0.12, 0.05); }, step(t, dt) { if (held !== t) t.open = false; const a = t.open ? 2.75 : 0; lid.rotation.z += (a - lid.rotation.z) * Math.min(1, dt * 6); } });
+    return thing('novel' + i, g, [-4.85, 3.255 + i * 0.16, -0.1], { turn: H + 0.14 * (i - 1) + 0.1, size: 0.82, tilt: [H - 0.15, 0, 0], shift: [0.22, 0], wait: 1.3, act(t) { t.open = true; t.read = 1; beep('triangle', 900, 300, 0.12, 0.05); }, back() { env.shut(); }, step(t, dt) { if (held !== t) t.open = false; else if (t.read > 0 && (t.read -= dt) <= 0) env.read(n.id); const a = t.open ? 2.75 : 0; lid.rotation.z += (a - lid.rotation.z) * Math.min(1, dt * 6); } });
   });
 
   // the mouse: a click changes the wallpaper on the computer

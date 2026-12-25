@@ -130,7 +130,7 @@ async function boot() {
   const spawn = () => { S.pos.copy(layout.start); S.h = Math.PI; S.v = S.vy = S.turn = S.roll = 0; S.vel.set(0, 0, 0); }; spawn();
 
   vanity = makeVanity(room.scene, room.hot, room.vanity); await next();
-  scope = makeScope(); await next(); book = makeBook(() => rise(), () => audio.tone('triangle', 900, 300, 0.12, 0.03));
+  scope = makeScope(); await next(); book = makeBook(() => (room.things.held ? room.things.put() : rise()), () => audio.tone('triangle', 900, 300, 0.12, 0.03));
   const lens = document.createElement('div'); lens.id = 'lens'; lens.innerHTML = '<button aria-label="Zoom in">+</button><button aria-label="Zoom out">&minus;</button>'; document.body.append(lens); lens.children[0].onclick = () => scope.zoom(0.72); lens.children[1].onclick = () => scope.zoom(1.4);
   const hero = makeHero(night), P = { pos: new THREE.Vector3(), h: 0, v: 0, vy: 0, spin: 0 }; scene.add(hero.root); await next();
 
@@ -148,10 +148,11 @@ async function boot() {
   const keys = new Set(), input = { fwd: 0, turn: 0, lift: 0, boost: false };
   const KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'up', KeyQ: 'up', KeyX: 'down', KeyC: 'down', KeyZ: 'down' };
   addEventListener('keydown', (e) => {
+    if (!book.root.hidden && e.code !== 'Escape') { if (KEY[e.code] === 'l' || KEY[e.code] === 'r') { e.preventDefault(); book.turn(KEY[e.code] === 'l' ? -1 : 1); } return; }
     if (spot === 'desk' && e.code !== 'Escape') { const i = room.keyboard.find(e.code); if (i >= 0 && !e.repeat) room.keyboard.press(i, true); if (e.target === room.desktop.area) { if (e.code === 'Tab') { e.preventDefault(); room.desktop.type({ code: 'Tab' }); } else if (/^(Arrow(Up|Down)|Page(Up|Down))$/.test(e.code) && !e.shiftKey) { e.preventDefault(); room.desktop.key(e.code); } else if (!/^(Shift|Control|Alt|Meta)/.test(e.code)) room.desktop.key(e.code); return; } if (e.target.closest?.('button, a')) return; if (room.desktop.minimised) { room.desktop.focus(); return; } if (e.code === 'Enter') { e.preventDefault(); enterComputer(); } else if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Escape') { if (ui.open) ui.hide(); else if (room.things.held) room.things.put(); else if (spot) rise(); else leave(); return; }
-    if (spot === 'book') { if (KEY[e.code] === 'l' || KEY[e.code] === 'r') { e.preventDefault(); book.turn(KEY[e.code] === 'l' ? -1 : 1); } return; }
+    if (spot === 'book') return;
     if (e.target.closest?.('button, a, .shots') && ['Enter', 'Space', 'ArrowLeft', 'ArrowRight'].includes(e.code)) return;
     if (mode === 'visit' && e.code === 'KeyE') return mount();
     if (ui.open) return;
@@ -186,7 +187,7 @@ async function boot() {
     if (!roam) return; const f = (keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0), x0 = roam.x, z0 = roam.z; if (f) { roam.x -= Math.sin(yaw) * f * 9 * dt; roam.z -= Math.cos(yaw) * f * 9 * dt; roam.gx = roam.x; roam.gz = roam.z; }
     else { const dx = roam.gx - roam.x, dz = roam.gz - roam.z, d = Math.hypot(dx, dz), v = Math.min(d, Math.min(11, 2 + d * 3) * dt); if (d > 0.02) { roam.x += (dx / d) * v; roam.z += (dz / d) * v; } } free(roam, 'x', 'z'); roam.step += Math.hypot(roam.x - x0, roam.z - z0);
   }
-  const things = room.things; Object.assign(things.env, { audio, pressed: () => pressed(), desktop: room.desktop, music: () => { room.headphones.wear(false); if (audio.on && audio.music?.playing) { audio.music.stop(); audio.music.skip(1); } else musicOn(); } });
+  const things = room.things; Object.assign(things.env, { read: (id) => { room.desktop.blur(); book.show(id); }, shut: () => { book.hide(); if (spot === 'desk') room.desktop.focus(); }, audio, pressed: () => pressed(), desktop: room.desktop, music: () => { room.headphones.wear(false); if (audio.on && audio.music?.playing) { audio.music.stop(); audio.music.skip(1); } else musicOn(); } });
   room.headphones.closeButton.onclick = () => { room.headphones.wear(false); if (spot === 'desk') room.desktop.focus(); };
   const spotMark = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.58, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#a98bff', transparent: true, opacity: 0.8, depthWrite: false })); spotMark.position.y = 0.09; spotMark.visible = false; room.scene.add(spotMark);
   const pressed = () => document.querySelector('#sound').setAttribute('aria-pressed', audio.on), musicOn = () => { audio.playMusic(); pressed(); }, musicKey = (k) => { audio.musicKey(k); pressed(); };

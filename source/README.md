@@ -43,6 +43,7 @@ After a change, run `npm run build`, copy everything inside `dist/` over the fil
 | Click the telescope | Look at the sky. Drag to turn, scroll to zoom |
 | Click the bookcase | Takes out Wuthering Heights to read. Arrows turn the pages, the ribbon goes to chapter IX |
 | Click a plush, the cup, a book, the mouse, a speaker or the plant | Takes it in your hand. Click again for its trick, drag to turn it, click elsewhere to put it back |
+| Click a novel on the desk | Frankenstein, Pride and Prejudice or Jane Eyre, to read from the first page to the last |
 | Click the window, the wall panels, the light bar or the computer case | Weather, notes, lamp colours, turbo fans |
 | Click the headphones on the desk | Puts them on and plays the song set in `src/content.js`, in YouTube's player |
 | Click the polaroids on the wall | Go closer, then click one to hold it. Your own pictures go in `public/photos/`, their names in `src/content.js` |
@@ -84,4 +85,4 @@ On a phone, drag anywhere to fly and tap a name to go there. Browsers without We
 
 `public/neuroscope/` is the 3D laboratory of [NeuroScope](https://github.com/fearlessturtle/neuroscope) with one example recording, made by its own Python code from synthetic data. Pages that need the full Python app say so and link to the code.
 
-Font: Consolas where it is installed (Windows), otherwise Cascadia Code, under the SIL Open Font License. The book is in the public domain.
+Font: Consolas where it is installed (Windows), otherwise Cascadia Code, under the SIL Open Font License. The four novels are in the public domain.
