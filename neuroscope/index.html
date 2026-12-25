@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NeuroScope</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="scene.css">
+<style>
+html, body { height: 100%; margin: 0; background: #05070d; }
+#note { position: fixed; left: 50%; bottom: 28px; translate: -50% 0; z-index: 99; max-width: min(520px, 88vw); padding: 14px 18px; border: 1px solid rgb(127 182 255 / .5); border-radius: 12px; background: rgb(8 12 24 / .95); color: #eaf0ff; font: 500 15px/1.5 "JetBrains Mono", monospace; }
+#note[hidden] { display: none; } #note a { color: #8fc0ff; }
+</style>
+</head>
+<body>
+<div id="stage" role="img"></div>
+<div id="title"></div>
+<div id="hero" hidden><h2></h2><p></p><div id="hero-state"><i></i><span></span></div></div>
+<div id="legend" hidden><b></b><div><span id="high"></span><i></i><span id="low"></span></div></div>
+<div id="tip" hidden></div>
+<div id="bar">
+  <button id="play" type="button" hidden></button>
+  <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Time" hidden>
+  <output id="clock" hidden></output>
+  <button id="speed" type="button" title="Playback speed" hidden>1x</button>
+  <span class="space"></span>
+  <button id="turn" type="button" aria-pressed="false">Rotate</button>
+  <button id="home" type="button">Reset view</button>
+</div>
+<div id="note" role="status" hidden></div>
+<!-- NeuroScope is a Python app. This page is its own 3D laboratory, with the example
+     recording saved in example.json. This script answers the page the way the app does. -->
+<script>
+const note = document.querySelector('#note'); let hiding, data;
+const say = (html) => { note.innerHTML = html; note.hidden = false; clearTimeout(hiding); hiding = setTimeout(() => { note.hidden = true; }, 7000); };
+const file = fetch('example.json').then((r) => r.json());
+addEventListener('message', async (e) => {
+  const m = e.data; if (!m?.isStreamlitMessage) return;
+  if (m.type === 'streamlit:componentReady') { data = await file; data.motion = !matchMedia('(prefers-reduced-motion: reduce)').matches; window.postMessage({ type: 'streamlit:render', args: { data, height: innerHeight } }, '*'); }
+  if (m.type === 'streamlit:setComponentValue') { if (m.value === 'no-webgl') say('This browser could not start 3D graphics.'); else if (m.value?.go) say('This page is part of the full NeuroScope app, which runs in Python. <a href="https://github.com/fearlessturtle/NeuroScope#quick-start" target="_blank" rel="noopener">Get it on GitHub</a>'); }
+});
+</script>
+<script src="vendor/three.bundle.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>

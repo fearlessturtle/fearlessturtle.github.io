@@ -1,0 +1,97 @@
+// ─────────────────────────────────────────────────────────────
+//  This is the only file you need to edit to change the site.
+// ─────────────────────────────────────────────────────────────
+
+export const me = {
+  // The big floating letters you can fly into. Short names look best.
+  shortName: 'MILENA',
+  name: 'Milena Ünal',
+  intro:
+    'I build software, from neural signal analysis to sports games. Each floating island inside my computer is one of my projects.',
+
+  // Your CV. Paste any link (Google Drive, Notion, LinkedIn...), or put a
+  // file named cv.pdf in the public/ folder and write './cv.pdf' here.
+  // While this is empty, the CV building says that the CV is coming soon.
+  cvUrl: '',
+
+  // Leave a value empty to hide it.
+  links: [
+    { label: 'GitHub', url: 'https://github.com/fearlessturtle' },
+    { label: 'LinkedIn', url: '' },
+    { label: 'Email', url: '' }, // for example 'mailto:you@example.com'
+  ],
+};
+
+// To add a project, copy one block and change it. A new floating island
+// with its own building appears by itself. The first project gets the best spot,
+// nearly straight ahead.
+//
+//   id        the address of the project: yoursite.com/#id (a-z, 0-9 and -)
+//   building  'lab', 'grader', 'clocktower', 'stadium' or 'shop'
+//             ('shop' suits anything, and takes its colour from `color`)
+//   images    files in public/images/, shown in the panel (optional)
+//   app       a page that opens inside the site when you click the project (optional)
+export const projects = [
+  {
+    id: 'neuroscope',
+    title: 'NeuroScope',
+    kind: 'Research software',
+    building: 'lab',
+    color: '#2f6bff',
+    app: './neuroscope/index.html',
+    summary: 'Records, analyses and visualizes neural signals.',
+    text: [
+      'NeuroScope opens recordings from the Cortical Labs CL1, Open Ephys, Mentalab Explore, EDF, CSV and NumPy, and treats them all the same way: signal cleaning, spectra, spikes, bursts, connectivity and interactive 3D views.',
+      'You can explore the results inside a 3D laboratory, with Pixel the cat as your guide.',
+    ],
+    points: [
+      'A case study on public EEG from 30 people found the expected rise in alpha power with closed eyes in all 30, by a median of 8.8 dB.',
+      'Six learning experiments on simulated networks, each with a control group.',
+      'Every recording is marked as synthetic, simulated, recorded or of unknown origin.',
+    ],
+    tech: ['Python', 'Streamlit', '3D', 'Signal processing'],
+    images: [
+      { src: './images/neuroscope-world.webp', alt: 'The NeuroScope 3D laboratory, with Pixel the cat over an electrode array' },
+      { src: './images/neuroscope-teach.webp', alt: 'A simulated network plays the double-slit game' },
+      { src: './images/neuroscope-dashboard.webp', alt: 'The NeuroScope dashboard with a synthetic recording' },
+    ],
+    links: [{ label: 'See the code', url: 'https://github.com/fearlessturtle/NeuroScope' }],
+  },
+  {
+    id: 'sports-manager',
+    title: 'Sports Manager',
+    kind: 'Team project',
+    building: 'stadium',
+    color: '#b9ecdc',
+    summary: 'A manager game for football and basketball teams.',
+    text: [
+      'Pick a team, train it, choose the tactics and play through a league. The fixtures, the matches and the standings are all simulated.',
+    ],
+    points: [
+      'Football and basketball run on the same core, so another sport can be added beside them.',
+      'Save a season and come back to it later.',
+    ],
+    tech: ['Java', 'JavaFX', 'JUnit'],
+    images: [],
+    links: [{ label: 'See the code', url: 'https://github.com/fearlessturtle/216project' }],
+  },
+  {
+    id: 'exam-scheduler',
+    title: 'Exam Scheduler',
+    kind: 'Team project',
+    building: 'clocktower',
+    color: '#c9bbf7',
+    summary: 'Finds an exam timetable in which nobody has two exams at once.',
+    text: [
+      'A desktop app that imports students, courses and classrooms, then searches for a timetable that respects every rule. It treats the timetable as a constraint satisfaction problem and solves it by backtracking.',
+    ],
+    points: [
+      'No student sits two exams at the same time.',
+      'No classroom hosts two exams at once, or more students than it has seats.',
+      'Shows the result by calendar, classroom, course or student.',
+    ],
+    tech: ['Java', 'JavaFX', 'SQLite', 'Constraint solving'],
+    images: [],
+    links: [{ label: 'See the code', url: 'https://github.com/haxala1r/se302' }],
+  },
+];
