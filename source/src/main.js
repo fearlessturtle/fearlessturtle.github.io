@@ -148,7 +148,7 @@ async function boot() {
   const keys = new Set(), input = { fwd: 0, turn: 0, lift: 0, boost: false };
   const KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'up', KeyQ: 'up', KeyX: 'down', KeyC: 'down', KeyZ: 'down' };
   addEventListener('keydown', (e) => {
-    if (spot === 'desk' && e.code !== 'Escape') { const i = room.keyboard.find(e.code); if (i >= 0 && !e.repeat) room.keyboard.press(i, true); if (e.target === room.desktop.area) { if (e.code === 'Tab') { e.preventDefault(); room.desktop.type({ code: 'Tab' }); } return; } if (e.target.closest?.('button, a')) return; if (room.desktop.minimised) { room.desktop.focus(); return; } if (e.code === 'Enter') { e.preventDefault(); enterComputer(); } else if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); return; }
+    if (spot === 'desk' && e.code !== 'Escape') { const i = room.keyboard.find(e.code); if (i >= 0 && !e.repeat) room.keyboard.press(i, true); if (e.target === room.desktop.area) { if (e.code === 'Tab') { e.preventDefault(); room.desktop.type({ code: 'Tab' }); } else if (/^(Arrow(Up|Down)|Page(Up|Down))$/.test(e.code) && !e.shiftKey) { e.preventDefault(); room.desktop.key(e.code); } else if (!/^(Shift|Control|Alt|Meta)/.test(e.code)) room.desktop.key(e.code); return; } if (e.target.closest?.('button, a')) return; if (room.desktop.minimised) { room.desktop.focus(); return; } if (e.code === 'Enter') { e.preventDefault(); enterComputer(); } else if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Escape') { if (ui.open) ui.hide(); else if (spot) rise(); else leave(); return; }
     if (spot === 'book') { if (KEY[e.code] === 'l' || KEY[e.code] === 'r') { e.preventDefault(); book.turn(KEY[e.code] === 'l' ? -1 : 1); } return; }
@@ -211,7 +211,7 @@ async function boot() {
     ray.setFromCamera(ndc, camera); if (!seat && ray.ray.distanceToPoint(S.pos) < 3.2) return 'dragon'; return ray.intersectObjects(hitBoxes, true)[0]?.object.userData.act;
   };
   // things that you hold and move: the lever, and the makeup brush
-  let grab = null, shifted = false; const pull = (p) => room.slots.drag((p.y - p.y0) / (H * 0.2));
+  let grab = null, shifted = false, dragged = 0; const pull = (p) => room.slots.drag((p.y - p.y0) / (H * 0.2));
   canvas.addEventListener('pointerdown', (e) => {
     ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch { /* already gone */ } moved = 0;
     grab = null; if (mode === 'room') { const act = pick(e); if (act === 'lever' || (spot === 'slots' && act === 'slots')) grab = 'lever'; else if (spot === 'vanity' && act === 'mirror') { grab = 'brush'; vanity.stroke(found.uv); } else if (spot === 'arcade' && act === 'arcade') { grab = 'ship'; room.game.press(); aimShip(e); } }
@@ -222,7 +222,7 @@ async function boot() {
     if (!p) { if (e.pointerType === 'mouse') { const act = (mode === 'room' || mode === 'visit' || playing()) && pick(e); spotMark.visible = act === 'floor'; if (spotMark.visible) { spotMark.position.x = found.point.x; spotMark.position.z = found.point.z; } if (spot === 'vanity') vanity.hover(act === 'mirror' ? found.point : null); canvas.style.cursor = act === 'lever' ? 'ns-resize' : act === 'mirror' && spot === 'vanity' ? 'none' : act ? 'pointer' : playing() || mode === 'room' ? 'grab' : ''; } return; }
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved = Math.max(moved, Math.hypot(p.x - p.x0, p.y - p.y0));
     if (e.pointerId === stickId) { if (moved < 8) return; auto = goal = null; stick.classList.add('on'); thumb.set(p.x - p.x0, p.y - p.y0); const l = Math.min(1, thumb.length() / 56); thumb.setLength(l); knob.style.translate = `${thumb.x * 56}px ${thumb.y * 56}px`; }
-    else if (grab === 'lever') { if (moved > 6) pull(p); } else if (grab === 'brush') { const act = pick(e); vanity.hover(act === 'mirror' ? found.point : null); if (act === 'mirror') vanity.stroke(found.uv); } else if (grab === 'ship') aimShip(e); else if (spot === 'telescope') scope.turn(dx / H * 0.018, dy / H * 0.018); else if (spot && room.spots[spot].at) { if (Math.abs(p.x - p.x0) > 40) rise(); } else if (spot) { lookX = clamp(lookX + dx * 0.004, -1.1, 1.1); lookY = clamp(lookY + dy * 0.003, -0.9, 0.7); }
+    else if (grab === 'lever') { if (moved > 6) pull(p); } else if (grab === 'brush') { const act = pick(e); vanity.hover(act === 'mirror' ? found.point : null); if (act === 'mirror') vanity.stroke(found.uv); } else if (grab === 'ship') aimShip(e); else if (spot === 'telescope') scope.turn(dx / H * 0.018, dy / H * 0.018); else if (spot && room.spots[spot].at) { if (Math.abs(p.x - p.x0) > 40) rise(); } else if (spot === 'desk' && room.desktop.minimised && room.desktop.noteOpen) { lookX = clamp(lookX + dx * 0.004, -0.6, 0.6); dragged += dy; const n = Math.trunc(dragged / 18); if (n) { dragged -= n * 18; room.desktop.scroll(-n); } } else if (spot) { lookX = clamp(lookX + dx * 0.004, -1.1, 1.1); lookY = clamp(lookY + dy * 0.003, -0.9, 0.7); }
     else if (mode === 'room') { if (moved > 8) { yawGoal += dx * 0.0042; pitchGoal = clamp(pitchGoal + dy * 0.0025, -0.4, 0.4); turned(); } }
     else if (playing() && e.pointerType === 'mouse') { orbit -= dx * 0.005; tilt = clamp(tilt + dy * 0.004, -0.5, 0.9); }
   });
@@ -233,7 +233,7 @@ async function boot() {
     if (act === 'dragon') return mount(); const p = plotOf(act); if (p.app && (mode === 'walk' || mode === 'visit') && p === home) openApp(p); else go(act);
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (spot === 'telescope') return scope.zoom(Math.exp(e.deltaY * 0.0012)); if (spot === 'desk' && room.desktop.minimised) return room.desktop.scroll(Math.sign(e.deltaY)); if (spot) { if (e.deltaY > 0) rise(); return; } if (roam && mode === 'room') return; if (mode === 'room' && e.deltaY < 0) enterComputer(); else zoom = clamp(zoom * Math.exp(e.deltaY * 0.0008), 0.6, 2); }, { passive: false });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (spot === 'telescope') return scope.zoom(Math.exp(e.deltaY * 0.0012)); if (spot === 'desk' && room.desktop.minimised) return room.desktop.scroll(Math.sign(e.deltaY) * 2); if (spot) { if (e.deltaY > 0) rise(); return; } if (roam && mode === 'room') return; if (mode === 'room' && e.deltaY < 0) enterComputer(); else zoom = clamp(zoom * Math.exp(e.deltaY * 0.0008), 0.6, 2); }, { passive: false });
 
   // ── moving between places ──
   const plotOf = (id) => layout.plots.find((p) => p.id === id);
