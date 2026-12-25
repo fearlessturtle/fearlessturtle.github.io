@@ -12,7 +12,7 @@ export function makeBook(onClose, onTurn) {
   const root = document.createElement('div'); root.id = 'book'; root.hidden = true; root.setAttribute('role', 'dialog');
   root.innerHTML = '<div class="tome"><i class="hand l"></i><i class="hand r"></i><div class="cover"></div><div class="page l"></div><div class="page r"></div><div class="leaf" hidden><div class="page r"></div><div class="page l"></div></div><button class="ribbon" aria-label="Go to the marked line"></button><button class="turn back" aria-label="Previous page"><svg viewBox="0 0 24 24"><path class="wave" d="M15 5l-7 7 7 7"/></svg></button><button class="turn next" aria-label="Next page"><svg viewBox="0 0 24 24"><path class="wave" d="M9 5l7 7-7 7"/></svg></button></div>';
   document.body.append(root); const $ = (s) => root.querySelector(s), tome = $('.tome'), left = $('.tome > .page.l'), right = $('.tome > .page.r'), leaf = $('.leaf'), front = leaf.children[0], back = leaf.children[1];
-  const laid = {}; let vol = VOLUMES.wuthering, pages = null, love = 2, at = 0, side = 1, busy = false, one = false; // at: the left page that is open; side: which one a phone shows
+  const laid = {}; let vol = VOLUMES.wuthering, pages = null, love = 2, at = 0, side = 1, busy = false, queued = 0, run = null, one = false; // at: the left page that is open; side: which one a phone shows
 
   // break the text into lines and the lines into pages
   function lay(text) {
@@ -38,20 +38,22 @@ export function makeBook(onClose, onTurn) {
   function open(to) { // turn one leaf, however many pages it skips
     to -= to % 2; if (busy || to === at || to < 0 || to >= pages.length) return; onTurn(); const ahead = to > at; if (calm) { at = to; return show(); } busy = true;
     if (ahead) { fill(front, at + 1); fill(back, to); fill(right, to + 1); } else { fill(front, to + 1); fill(back, at); fill(left, to); } leaf.hidden = false;
-    const run = leaf.animate([{ transform: `rotateY(${ahead ? 0 : -180}deg)` }, { transform: `rotateY(${ahead ? -180 : 0}deg)` }], { duration: 620, easing: 'cubic-bezier(.45,.05,.3,1)' }); run.onfinish = run.oncancel = () => { busy = false; at = to; show(); leaf.hidden = true; };
+    run = leaf.animate([{ transform: `rotateY(${ahead ? 0 : -180}deg)` }, { transform: `rotateY(${ahead ? -180 : 0}deg)` }], { duration: 620, easing: 'cubic-bezier(.45,.05,.3,1)' }); run.onfinish = run.oncancel = () => { if (!busy) return; busy = false; at = to; show(); leaf.hidden = true; more(); };
   }
-  function turn(d) { if (!pages || busy) return; if (one && ((d > 0 && side === 0) || (d < 0 && side === 1))) { side = d > 0 ? 1 : 0; onTurn(); return show(); } if (one && at + d * 2 >= 0 && at + d * 2 < pages.length) side = d > 0 ? 0 : 1; open(at + d * 2); }
+  // clicks that came while a page was still turning
+  function more() { if (!queued) return; const d = Math.sign(queued), rest = queued - d; queued = 0; turn(d); queued = rest; if (!rest) return; if (busy) run.updatePlaybackRate(3); else more(); }
+  function turn(d) { if (!pages || busy) { queued += d; run?.updatePlaybackRate(3); return; } if (one && ((d > 0 && side === 0) || (d < 0 && side === 1))) { side = d > 0 ? 1 : 0; onTurn(); return show(); } if (one && at + d * 2 >= 0 && at + d * 2 < pages.length) side = d > 0 ? 0 : 1; open(at + d * 2); }
   const fit = () => { one = innerWidth < innerHeight * 0.95; const w = one ? 470 : 1010, s = Math.min((innerWidth - (one ? 16 : 60)) / w, (innerHeight - (one ? 150 : 90)) / 640, 1.5); tome.style.setProperty('--s', s); tome.classList.toggle('one', one); if (pages) show(); };
   addEventListener('resize', () => root.hidden || fit());
   $('.next').onclick = () => turn(1); $('.back').onclick = () => turn(-1); $('.ribbon').onclick = () => { if (!pages) return; const n = at === love - (love % 2) ? 0 : love; side = n ? love % 2 : 1; if (n - (n % 2) === at) show(); else open(n); };
-  let x0 = null; root.addEventListener('pointerdown', (e) => { x0 = e.clientX; }); root.addEventListener('pointerup', (e) => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (e.target.closest('button')) return; if (Math.abs(d) > 45) return turn(d < 0 ? 1 : -1); if (Math.abs(d) > 8 || getSelection()?.toString()) return; if (!e.target.closest('.tome')) return onClose(); const r = tome.getBoundingClientRect(); turn(e.clientX > r.left + r.width / 2 ? 1 : -1); });
+  let x0 = null; root.addEventListener('pointerdown', (e) => { x0 = e.clientX; }); root.addEventListener('pointerup', (e) => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (e.target.closest('button')) return; if (Math.abs(d) > 45) return turn(d < 0 ? 1 : -1); if (!e.target.closest('.tome')) return onClose(); const r = tome.getBoundingClientRect(), middle = one ? innerWidth * 0.4 : r.left + r.width / 2; turn(at === 0 || e.clientX > middle ? 1 : -1); });
   root.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > 20) turn(e.deltaY > 0 ? 1 : -1); }, { passive: true });
   return {
     root, turn, get at() { return at; }, get pages() { return pages; }, get love() { return love; },
     async show(id = 'wuthering') {
-      const v = vol = VOLUMES[id], front2 = [{ kind: 'title' }, { kind: 'quote' }]; root.setAttribute('aria-label', v.title); root.style.setProperty('--cover', v.cover); root.style.setProperty('--ink2', v.ink); root.hidden = false; at = 0; side = 1; busy = false; leaf.getAnimations().forEach((a) => a.cancel()); leaf.hidden = true;
+      const v = vol = VOLUMES[id], front2 = [{ kind: 'title' }, { kind: 'quote' }]; root.setAttribute('aria-label', v.title); root.style.setProperty('--cover', v.cover); root.style.setProperty('--ink2', v.ink); root.hidden = false; at = 0; side = 1; busy = false; queued = 0; run = null; leaf.getAnimations().forEach((a) => a.cancel()); leaf.hidden = true;
       if (!laid[id]) { pages = front2; fit(); pages = null; try { const r = await fetch(new URL(`books/${v.file}.txt`, document.baseURI)); if (!r.ok) throw new Error(r.status); const text = await r.text(); await document.fonts?.load(FONT); const now = vol; vol = v; laid[id] = { pages: lay(text), love }; vol = now; } catch { return; } if (vol !== v || root.hidden) return; }
-      ({ pages, love } = laid[id]); fit();
+      ({ pages, love } = laid[id]); fit(); more();
     },
     hide() { root.hidden = true; },
   };

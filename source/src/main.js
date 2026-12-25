@@ -148,7 +148,7 @@ async function boot() {
   const keys = new Set(), input = { fwd: 0, turn: 0, lift: 0, boost: false };
   const KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'up', KeyQ: 'up', KeyX: 'down', KeyC: 'down', KeyZ: 'down' };
   addEventListener('keydown', (e) => {
-    if (!book.root.hidden && e.code !== 'Escape') { if (KEY[e.code] === 'l' || KEY[e.code] === 'r') { e.preventDefault(); book.turn(KEY[e.code] === 'l' ? -1 : 1); } return; }
+    if (!book.root.hidden && e.code !== 'Escape') { if (KEY[e.code] === 'l' || KEY[e.code] === 'r') { e.preventDefault(); book.turn(KEY[e.code] === 'l' ? -1 : 1); } else if (e.code === 'Space' && !e.target.closest?.('button')) { e.preventDefault(); book.turn(1); } return; }
     if (spot === 'desk' && e.code !== 'Escape') { const i = room.keyboard.find(e.code); if (i >= 0 && !e.repeat) room.keyboard.press(i, true); if (e.target === room.desktop.area) { if (e.code === 'Tab') { e.preventDefault(); room.desktop.type({ code: 'Tab' }); } else if (/^(Arrow(Up|Down)|Page(Up|Down))$/.test(e.code) && !e.shiftKey) { e.preventDefault(); room.desktop.key(e.code); } else if (!/^(Shift|Control|Alt|Meta)/.test(e.code)) room.desktop.key(e.code); return; } if (e.target.closest?.('button, a')) return; if (room.desktop.minimised) { room.desktop.focus(); return; } if (e.code === 'Enter') { e.preventDefault(); enterComputer(); } else if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Escape') { if (ui.open) ui.hide(); else if (room.things.held) room.things.put(); else if (spot) rise(); else leave(); return; }
