@@ -22,6 +22,19 @@ export const me = {
   ],
 };
 
+// The polaroids on the wall of the room, up to eight. Put your own pictures in
+// public/photos/ and change the names and the words under them here.
+export const photos = [
+  { src: './photos/1.jpg', text: 'first flight' },
+  { src: './photos/2.jpg', text: 'full moon' },
+  { src: './photos/3.jpg', text: 'me, before the party' },
+  { src: './photos/4.jpg', text: 'home, sweet home' },
+  { src: './photos/5.jpg', text: 'the lab, 9 am' },
+  { src: './photos/6.jpg', text: 'plushie sleepover' },
+  { src: './photos/7.jpg', text: 'so close to 200' },
+  { src: './photos/8.jpg', text: '3 am, still coding' },
+];
+
 // To add a project, copy one block and change it. A new floating island
 // with its own building appears by itself. The first project gets the best spot,
 // nearly straight ahead.

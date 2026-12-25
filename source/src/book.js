@@ -1,4 +1,4 @@
-// The book by the bed: all of Wuthering Heights (Emily Brontë, 1847), with pages that turn.
+// The blue book in the bookcase: all of Wuthering Heights (Emily Brontë, 1847), with pages that turn.
 const LINE = 21, ROWS = 25, WIDTH = 372, SIZE = 14, FONT = `${SIZE}px Consolas, "Cascadia Code Variable", monospace`, LOVE = 'he’s more myself than I am';
 
 export function makeBook(onClose, onTurn) {

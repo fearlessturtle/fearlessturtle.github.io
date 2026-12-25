@@ -41,7 +41,7 @@ async function boot() {
   const breathe = () => new Promise((r) => setTimeout(r)); // lets the page draw a frame in the middle of long work
 
   // ── part one: the room. It is small, so it can show while the world is still being built ──
-  const layout = makeLayout(places), time = clock, FOV = 42, canvas = renderer.domElement; let W = 1, H = 1, ratio = 1, mode = 'room', trip = 0, world = null, wanted = false;
+  const layout = makeLayout(places), time = clock, FOV = 42, canvas = renderer.domElement; let W = 1, H = 1, ratio = 1, mode = 'room', trip = 0, world = null, wanted = null;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // nothing that throws a shadow in the room moves
   const target = new THREE.WebGLRenderTarget(800, 450, { type: THREE.HalfFloatType }), roomCam = new THREE.PerspectiveCamera(FOV, 1, 0.3, 120);
   // glow around bright things, then film-like colours
@@ -74,7 +74,7 @@ async function boot() {
     if (spot) { // at the arcade machine, lying in bed, and so on
       const p = room.spots[spot]; rOff.set(0, 0);
       if (p.at) { const d = Math.max(p.h / 2 / T, p.w / 2 / (T * (W / H))) * 1.12; ra.copy(p.at); rp.copy(p.at); rp.x += p.face[0] * d; rp.y += d * 0.1; }
-      else { rp.copy(p.from); rp.y += calm ? 0 : Math.sin(t * 1.1) * 0.05; ra.copy(p.to).sub(p.from).applyAxisAngle(UP, lookX); ra.y += lookY * 6; ra.add(rp); }
+      else { rp.copy(p.from); if (p.w) rp.z = Math.max(rp.z, p.to.z + p.w / 2 / (T * (W / H))); rp.y += calm ? 0 : Math.sin(t * 1.1) * 0.05; ra.copy(p.to).sub(p.from).applyAxisAngle(UP, lookX); ra.y += lookY * 6; ra.add(rp); }
     }
     // glide from the last view to the new one
     if (swap) { swap = false; ease = calm ? 0 : 1; fromP.copy(roomCam.position); fromQ.copy(roomCam.quaternion); } ease = Math.max(0, ease - clamp(t - lastT, 0, 0.05) / 1.1); lastT = t;
@@ -99,7 +99,9 @@ async function boot() {
   const prepare = (sc, cam) => { renderer.setRenderTarget(composer.renderTarget1); const done = renderer.compileAsync(sc, cam).catch(() => {}); renderer.setRenderTarget(null); return Promise.race([done, new Promise((r) => setTimeout(r, 9000))]); };
   aimRoom(0); await prepare(room.scene, roomCam); composer.render(); document.body.classList.add('ready');
   let first = performance.now(); renderer.setAnimationLoop((now) => { const dt = clamp((now - first) / 1000, 0, 0.05); first = now; time.value += dt; room.update(time.value); aimRoom(time.value); composer.render(); });
-  const early = () => { wanted = true; }; canvas.addEventListener('click', early); addEventListener('keydown', early);
+  const early = (e) => { // a click before the world is ready is remembered
+    wanted = { act: 'enter' }; if (e.type !== 'click') return; const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), roomCam); const hit = r.intersectObjects(room.hits, true)[0]; if (hit) wanted = { act: hit.object.userData.act, hit };
+  }; canvas.addEventListener('click', early); addEventListener('keydown', early);
 
   // ── part two: the world inside the computer ──
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 2400), screenCam = new THREE.PerspectiveCamera(FOV, SCREEN.w / SCREEN.h, 0.5, 2400); let steps = 0; const next = async () => { progress(Math.min(0.9, ++steps / 16)); await breathe(); };
@@ -172,8 +174,8 @@ async function boot() {
   const hitBoxes = layout.plots.map((p) => { const m = new THREE.Mesh(new THREE.BoxGeometry(16, 13, 13)); m.position.copy(p.site).add(new THREE.Vector3(0, 5, 0)); m.rotation.y = p.yaw; m.userData.act = p.id; m.updateMatrixWorld(); return m; });
   const playing = () => mode === 'fly' || mode === 'walk';
   // sit down at the arcade machine or lie down on the bed, and get up again
-  function sit(id) { if (spot === id) return; leaveSpot(); spot = id; swap = true; lookX = lookY = 0; keys.clear(); audio.hop(); document.body.dataset.spot = id; if (id === 'sofa') musicOn(); if (id === 'book') { const s = spot; setTimeout(() => spot === s && book.show(), calm ? 0 : 700); } if (id === 'telescope') scope.reset(); if (id === 'desk') room.desktop.focus(); turned(); canvas.style.cursor = ''; }
-  function leaveSpot() { if (!spot) return; room.game.rest(); room.slots.drop(); vanity.lift(); vanity.hover(null); book.hide(); room.desktop.blur(); room.keyboard.up(); keys.clear(); delete document.body.dataset.spot; const [x, z] = room.spots[spot].stand; spot = null; roam = { x, z, gx: x, gz: z, step: 0 }; face(); }
+  function sit(id) { if (spot === id) return; leaveSpot(); spot = id; swap = true; lookX = lookY = 0; keys.clear(); audio.hop(); document.body.dataset.spot = id; if (id === 'sofa') musicOn(); if (id === 'book') { const s = spot; setTimeout(() => spot === s && book.show(), calm ? 0 : 1900); } if (id === 'telescope') scope.reset(); if (id === 'desk') room.desktop.focus(); turned(); canvas.style.cursor = ''; }
+  function leaveSpot() { if (!spot) return; room.game.rest(); room.slots.drop(); vanity.lift(); vanity.hover(null); book.hide(); room.album.back(); room.desktop.blur(); room.keyboard.up(); keys.clear(); delete document.body.dataset.spot; const [x, z] = room.spots[spot].stand; spot = null; roam = { x, z, gx: x, gz: z, step: 0 }; face(); }
   function rise() { if (!spot) return; swap = true; leaveSpot(); }
   // walk around the room: click on the floor, or use the keys
   const face = () => { roomCam.getWorldDirection(tmpR); yaw = yawGoal = Math.atan2(-tmpR.x, -tmpR.z); pitch = pitchGoal = 0; };
@@ -194,7 +196,7 @@ async function boot() {
     if (act === 'desktop') { const r = room.desktop.click(was.uv); sit('desk'); if (r === 'game') room.desktop.restore(); else if (r === 'note') room.desktop.focus(); return; }
     if (act === 'cash') { sit('slots'); return wallet.put(room.slots.empty()); } if (act === 'wallet') { const n = wallet.take(50); if (n) room.slots.add(n); return; }
     if (act === 'player') return musicKey(player.press(was.uv)); if (act === 'lever' || (act === 'slots' && spot === 'slots')) { sit('slots'); return room.slots.press(); } if (act?.startsWith('tool:')) { sit('vanity'); return vanity.choose(+act.slice(5)); } if (act === 'mirror') return sit('vanity');
-    if (act === 'record') return audio.music?.playing ? musicKey('next') : sit('sofa'); if (act === spot) return; if (room.spots[act]) return sit(act);
+    if (act === 'record') return audio.music?.playing ? musicKey('next') : sit('sofa'); if (act?.startsWith('photo:')) { const near = spot === 'photos'; sit('photos'); if (near) room.album.take(+act.slice(6)); return; } if (act === spot) return; if (room.spots[act]) return sit(act);
     if (act === 'floor') { if (spot) rise(); else startRoam(); roam.gx = was.point.x; roam.gz = was.point.z; free(roam, 'gx', 'gz'); return turned(); }
     if (act === 'enter') return enterComputer(); const p = plotOf(act); if (p) { if (p.app) openApp(p); else go(act); } else if (spot) rise();
   }
@@ -363,7 +365,7 @@ async function boot() {
     reach = null; if (mode === 'fly' && !auto) { let best = 42; for (const p of layout.plots) { const d = p.pad.distanceTo(S.pos); if (d < best) { best = d; reach = p; } } }
     ui.prompt(ui.open ? '' : mode === 'walk' ? 'ride' : reach ? 'land' : '');
     if (Math.abs(darkGoal - night.value) > 0.001) light(clamp(night.value + Math.sign(darkGoal - night.value) * dt * (calm ? 99 : 0.8), 0, 1));
-    for (const u of updates) u(calm ? 6 : t); sky.update(t, seat ? S.pos : P.pos, dt); aim(dt, t); if (inRoom()) { if (dusk !== duskGoal) { dusk = calm ? duskGoal : clamp(dusk + Math.sign(duskGoal - dusk) * dt * 1.2, 0, 1); room.light(dusk); } room.keyboard.step(dt); room.desktop.step(dt, trip, spot === 'desk'); room.roll(dt, spot === 'desk'); if (mode === 'room') { room.slots.step(dt); wander(dt); } if (spot === 'arcade') { if (ease < 0.3) room.game.step(dt, (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), keys.has('up') || keys.has('u') || grab === 'ship'); } else if (mode === 'room') yawGoal += ((keys.has('l') ? 1 : 0) - (keys.has('r') ? 1 : 0)) * dt * 1.7; const tune = audio.on && audio.music?.playing ? audio.music : null; room.update(t, !!spot, tune); aimRoom(t); wallet.step(roomCam, dt, mode === 'room' && spot === 'slots', t); peep = spot === 'telescope' && ease < 0.3; if (lens.classList.contains('on') !== peep) lens.classList.toggle('on', peep); if (peep) scope.step(dt, t, W / H, duskGoal); player.step(roomCam, dt, mode === 'room' && (spot === 'sofa' || (tune && (!spot || spot === 'bed'))), spot === 'sofa', audio.on ? audio.music : null, t); if (spot === 'vanity' || (mode === 'room' && dressed < 2)) { dressed++; vanity.step(renderer, dt, t, spot === 'vanity'); } }
+    for (const u of updates) u(calm ? 6 : t); sky.update(t, seat ? S.pos : P.pos, dt); aim(dt, t); if (inRoom()) { if (dusk !== duskGoal) { dusk = calm ? duskGoal : clamp(dusk + Math.sign(duskGoal - dusk) * dt * 1.2, 0, 1); room.light(dusk); } room.keyboard.step(dt); room.desktop.step(dt, trip, spot === 'desk'); room.roll(dt, spot === 'desk'); room.novel.step(dt, spot === 'book', calm); room.album.step(dt, roomCam, calm); if (mode === 'room') { room.slots.step(dt); wander(dt); } if (spot === 'arcade') { if (ease < 0.3) room.game.step(dt, (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), keys.has('up') || keys.has('u') || grab === 'ship'); } else if (mode === 'room') yawGoal += ((keys.has('l') ? 1 : 0) - (keys.has('r') ? 1 : 0)) * dt * 1.7; const tune = audio.on && audio.music?.playing ? audio.music : null; room.update(t, !!spot, tune); aimRoom(t); wallet.step(roomCam, dt, mode === 'room' && spot === 'slots', t); peep = spot === 'telescope' && ease < 0.3; if (lens.classList.contains('on') !== peep) lens.classList.toggle('on', peep); if (peep) scope.step(dt, t, W / H, duskGoal); player.step(roomCam, dt, mode === 'room' && (spot === 'sofa' || (tune && (!spot || spot === 'bed'))), spot === 'sofa', audio.on ? audio.music : null, t); if (spot === 'vanity' || (mode === 'room' && dressed < 2)) { dressed++; vanity.step(renderer, dt, t, spot === 'vanity'); } }
     // names above the islands
     camera.updateMatrixWorld(); if (playing() && !ui.open) for (const p of layout.plots) { vv.copy(p.site); vv.y += p.view.height * 2 + 4; const d = vv.distanceTo(S.pos); vv.project(camera); ui.label(p.id, vv.z < 1, (vv.x * 0.5 + 0.5) * W, (0.5 - vv.y * 0.5) * H, d, p === home || d < 24); }
   }
@@ -386,6 +388,6 @@ async function boot() {
   function loop(now) { const raw = (now - last) / 1000; last = now; step(clamp(raw, 0, 0.05)); draw(); if (!checked && mode === 'fly') check(); pace(raw * 1000); }
   // If the graphics card shows nothing at all in there, switch to the simplest way of drawing.
   let checked = 0, seen = 0; function check() { if (++seen < 30) return; checked = 1; const g = renderer.getContext(), w = g.drawingBufferWidth, px = new Uint8Array(w * 4); g.readPixels(0, g.drawingBufferHeight >> 1, w, 1, g.RGBA, g.UNSIGNED_BYTE, px); let lit = 0; for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] > 24) lit++; if (lit < w * 0.05) { settled = true; quality(4); } }
-  step(0.016); renderer.setRenderTarget(target); renderer.render(scene, screenCam); renderer.setRenderTarget(null); room.glass.material.map = target.texture; draw(); last = performance.now(); renderer.setAnimationLoop(loop); document.body.classList.add('playable'); route(); if (wanted && mode === 'room' && !ui.open) enterComputer();
+  step(0.016); renderer.setRenderTarget(target); renderer.render(scene, screenCam); renderer.setRenderTarget(null); room.glass.material.map = target.texture; draw(); last = performance.now(); renderer.setAnimationLoop(loop); document.body.classList.add('playable'); route(); if (wanted && mode === 'room' && !ui.open) use(wanted.act, wanted.hit);
   if (import.meta.env.DEV) window.app = { wallet, scope, book, audio, sit, vanity, player, use, pick, get roam() { return roam; }, get reach() { return reach; }, get found() { return found; }, roomCam, rise, get spot() { return spot; }, composer, step, draw, S, layout, renderer, scene, camera, room, letters, bloom, quality, P, hero, act, mount, openApp: (id) => openApp(plotOf(id)), get seat() { return seat; }, get inDoor() { return inDoor; }, turn: (v) => { yaw = yawGoal = v; }, go, reset, ui, light, get mode() { return mode; }, set dark(v) { darkGoal = v; }, stop: () => renderer.setAnimationLoop(null) };
 }
