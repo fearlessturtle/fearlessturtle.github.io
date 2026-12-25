@@ -9,20 +9,34 @@ const FACES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -
 
 const FRINGE = [6, 5, 6, 5, 6, 4, 0], FACE = 5; // how low the hair hangs, from the middle outwards; the layer of the face
 
-// What is painted on her face. Every copy of her shares it, and the browser remembers it.
+// Her makeup. Every kind has its own place on the face, and a brush only colours the place it belongs to.
+// Every copy of her shares it, and the browser remembers it.
 export const makeup = (() => {
-  const Q = 4, w = 10 * Q, h = 10 * Q, canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; const x = canvas.getContext('2d', { willReadFrequently: true }), texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.magFilter = texture.minFilter = THREE.NearestFilter; texture.generateMipmaps = false;
-  try { const old = localStorage.getItem('makeup'); if (old?.startsWith('data:image/png')) { const i = new Image(); i.onload = () => { x.drawImage(i, 0, 0); texture.needsUpdate = true; }; i.src = old; } } catch { /* private window */ }
-  const skin = (a, b) => { const i = Math.floor(a / Q) - 5, j = 9 - Math.floor(b / Q), s = i < 0 ? -1 - i : i; return s < 5 && j < FRINGE[s] + 3 && !(j === 0 && s > 3); };
+  const Q = 4, w = 10 * Q, h = 10 * Q, canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; const x = canvas.getContext('2d'), texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.magFilter = texture.minFilter = THREE.NearestFilter; texture.generateMipmaps = false;
+  const skin = (a, b) => { const i = Math.floor(a / Q) - 5, j = 9 - Math.floor(b / Q), s = i < 0 ? -1 - i : i; return a >= 0 && b >= 0 && a < w && b < h && s < 5 && j < FRINGE[s] + 3 && !(j === 0 && s > 3); };
+  // a place: [pixel x, pixel y, strength], drawn for her left side and mirrored for the other
+  const oval = (cx, cy, rx, ry) => { const out = []; for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { const d = Math.hypot((a + 0.5 - cx) / rx, (b + 0.5 - cy) / ry); if (d < 1) out.push([a, b, 0.85 * (1 - d * d * 0.75)]); } return out; }, box = (a0, b0, a1, b1, k) => { const out = []; for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) out.push([a, b, k]); return out; };
+  const left = {
+    blush: { at: [34, 29.5], near: 8, px: oval(34.2, 29.6, 5.6, 3.2) }, shadow: { at: [33.5, 13], near: 11, px: [...box(27, 5, 39, 7, 0.75), ...box(27, 8, 39, 9, 0.95), ...box(26, 9, 27, 13, 0.55)] },
+    liner: { at: [33.5, 16], near: 11, px: [...box(28, 10, 39, 11, 1), ...box(28, 24, 38, 24, 1), ...box(26, 11, 27, 11, 1), ...box(39, 22, 39, 23, 1)] }, glitter: { at: [33.5, 20], near: 14, px: [[30, 26], [33, 28], [36, 26], [38, 29], [35, 30], [28, 28], [31, 30], [29, 7], [37, 6], [26, 12]].map(([a, b], i) => [a, b, 1, i]) },
+  }, places = [{ kind: 'lipstick', at: [20, 34], near: 8, px: box(16, 32, 23, 35, 1) }];
+  for (const [kind, p] of Object.entries(left)) places.push({ kind, ...p }, { kind, near: p.near, at: [w - p.at[0], p.at[1]], px: p.px.map(([a, b, ...r]) => [w - 1 - a, b, ...r]) });
+  for (const p of places) { p.px = p.px.filter(([a, b]) => skin(a, b)); p.c = null; p.k = 0; }
+  const order = ['blush', 'shadow', 'liner', 'lipstick', 'glitter'].flatMap((kind) => places.filter((p) => p.kind === kind));
+  function draw() {
+    x.clearRect(0, 0, w, h); for (const p of order) if (p.k > 0) for (const [a, b, s, i] of p.px) { if (p.kind === 'glitter' && i / p.px.length > p.k) continue; x.globalAlpha = s * (p.kind === 'glitter' ? 1 : p.k); x.fillStyle = p.kind === 'glitter' ? ['#fff6c8', '#ffe08a', '#ffffff'][i % 3] : p.c; x.fillRect(a, b, 1, 1); }
+    const lips = places[0]; if (lips.k > 0.6) { x.globalAlpha = 0.5; x.fillStyle = '#ffffff'; x.fillRect(21, 34, 2, 1); x.globalAlpha = 0.25; x.fillStyle = '#3a0a28'; x.fillRect(16, 33, 8, 1); } x.globalAlpha = 1; texture.needsUpdate = true;
+  }
+  try { localStorage.removeItem('makeup'); const old = JSON.parse(localStorage.getItem('makeup2')); if (Array.isArray(old)) old.forEach(([c, k], i) => { if (places[i] && /^#[0-9a-f]{6}$/i.test(c) && k > 0) { places[i].c = c; places[i].k = Math.min(1, +k); } }); draw(); } catch { /* private window */ }
+  const far = (p, at) => Math.hypot(p.at[0] - at.x, p.at[1] - at.y) - p.near;
   return {
-    w, h, canvas, texture,
-    paint(t, from, to) {
-      const now = t.how === 'mist' ? x.getImageData(0, 0, w, h).data : null, n = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y))); for (let q = 1; q <= n; q++) { const cx = from.x + ((to.x - from.x) * q) / n, cy = from.y + ((to.y - from.y) * q) / n; for (let b = Math.floor(cy - t.size); b <= cy + t.size; b++) for (let a = Math.floor(cx - t.size); a <= cx + t.size; a++) {
-        const d = Math.hypot(a + 0.5 - cx, b + 0.5 - cy) / t.size; if (d > 1 || a < 0 || b < 0 || a >= w || b >= h || !skin(a, b)) continue; if (t.how === 'wipe') { x.clearRect(a, b, 1, 1); continue; }
-        if (t.how === 'dust') { if (Math.random() > 0.05) continue; x.globalAlpha = 1; x.fillStyle = ['#fff6c8', '#ffe08a', '#ffffff', '#ffc6e0'][Math.floor(Math.random() * 4)]; } else { x.globalAlpha = t.how === 'mist' ? 0.16 * (1 - d * 0.6) : 0.95; if (now && now[(b * w + a) * 4 + 3] > 150 && Math.random() > 0.3) x.globalAlpha *= 0.15; x.fillStyle = t.c; } x.fillRect(a, b, 1, 1);
-      } } x.globalAlpha = 1; texture.needsUpdate = true;
+    w, h, canvas, texture, places,
+    // one touch of the brush; it answers if anything changed
+    touch(tool, at) {
+      if (tool.kind === 'wipe') { const p = places.filter((q) => q.k > 0 && far(q, at) < 0).sort((a, b) => far(a, at) - far(b, at)); if (!p.length) return false; for (const q of p) q.k = Math.max(0, q.k - 0.25); draw(); return true; }
+      const p = places.filter((q) => q.kind === tool.kind && far(q, at) < 0).sort((a, b) => far(a, at) - far(b, at))[0]; if (!p) return false; if (p.c !== tool.c) { p.c = tool.c; p.k = 0; } if (p.k >= 1) return false; p.k = Math.min(1, p.k + (p.k ? 0.12 : 0.5)); draw(); return true;
     },
-    save() { try { localStorage.setItem('makeup', canvas.toDataURL()); } catch { /* private window */ } },
+    save() { try { localStorage.setItem('makeup2', JSON.stringify(places.map((p) => [p.c, p.k]))); } catch { /* private window */ } },
   };
 })();
 

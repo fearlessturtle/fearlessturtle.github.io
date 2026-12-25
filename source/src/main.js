@@ -110,7 +110,7 @@ async function boot() {
   }
 
   // the name, floating in the way
-  const font = new FontLoader().parse(capsFont), tints = ['#ff5fb8', '#3f8dff', '#2fd8a4', '#b06bff'];
+  const font = new FontLoader().parse(capsFont), tints = ['#25c8ff', '#3f8dff', '#2fd8b4', '#8fe8ff'];
   const glyphs = [...me.shortName.toLocaleUpperCase('tr')].filter((c) => c !== ' ').map((c) => {
     const g = new THREE.ExtrudeGeometry(font.generateShapes(c, 4.6), { depth: 1.3, bevelEnabled: true, bevelSize: 0.09, bevelThickness: 0.1, bevelSegments: 3, curveSegments: 12 });
     g.computeBoundingBox(); const w = g.boundingBox.max.x - g.boundingBox.min.x; g.center(); return { g, w };
@@ -125,7 +125,7 @@ async function boot() {
   const hero = makeHero(night), P = { pos: new THREE.Vector3(), h: 0, v: 0, vy: 0, spin: 0 }; scene.add(hero.root); await next();
 
   // sparks: behind the wings, and wherever something magical happens
-  const N = 170, sparks = Array.from({ length: N }, () => ({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), s: 1 })), sparkMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.11), new THREE.MeshBasicMaterial(), N), GLOW = ['#ff5fc0', '#58a8ff', '#3df0b0', '#b478ff', '#ffe08a'].map((c) => new THREE.Color(c).multiplyScalar(2.6)); for (let i = 0; i < N; i++) sparkMesh.setColorAt(i, GLOW[i % 5]); sparkMesh.frustumCulled = false; scene.add(sparkMesh); let sparkI = 0, sparkT = 0;
+  const N = 170, sparks = Array.from({ length: N }, () => ({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), s: 1 })), sparkMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.11), new THREE.MeshBasicMaterial(), N), GLOW = ['#38d8ff', '#58a8ff', '#3df0b0', '#7f9cff', '#c8fbff'].map((c) => new THREE.Color(c).multiplyScalar(2.6)); for (let i = 0; i < N; i++) sparkMesh.setColorAt(i, GLOW[i % 5]); sparkMesh.frustumCulled = false; scene.add(sparkMesh); let sparkI = 0, sparkT = 0;
   const spark = (x, y, z, vx = 0, vy = 0, vz = 0, size = 1) => { const p = sparks[sparkI++ % N]; p.life = 1; p.s = size; p.p.set(x, y, z); p.v.set(vx, vy, vz); };
   const burst = (p, n, speed) => { for (let i = 0; i < n; i++) { const a = i * 2.4, u = 1 - (2 * (i + 0.5)) / n, q = Math.sqrt(1 - u * u); spark(p.x, p.y, p.z, Math.cos(a) * q * speed, u * speed + 2, Math.sin(a) * q * speed, 1.7); } };
 
@@ -144,6 +144,7 @@ async function boot() {
     if (mode === 'visit' && e.code === 'KeyE') return mount();
     if (ui.open) return;
     if (spot) { if (KEY[e.code] || e.code === 'Enter') { e.preventDefault(); if (spot === 'arcade') { if (!e.repeat && (KEY[e.code] === 'up' || e.code === 'Enter')) room.game.press(); if (KEY[e.code]) keys.add(KEY[e.code]); } else if (spot === 'slots') { if (KEY[e.code] === 'd') rise(); else if (!e.repeat) room.slots.press(); } else if (spot === 'sofa' && (KEY[e.code] === 'l' || KEY[e.code] === 'r')) { if (!e.repeat) musicKey(KEY[e.code] === 'l' ? 'prev' : 'next'); } else if (spot === 'sofa' && KEY[e.code] === 'up') { if (!e.repeat) musicKey('play'); } else if (KEY[e.code] !== 'l' && KEY[e.code] !== 'r') rise(); } return; }
+    if (e.code === 'KeyN' && !e.repeat && mode === 'room') return document.querySelector('#night').click();
     if (mode === 'room') { if (['l', 'r', 'u', 'd'].includes(KEY[e.code])) { e.preventDefault(); keys.add(KEY[e.code]); turned(); if (!roam && (KEY[e.code] === 'u' || KEY[e.code] === 'd')) startRoam(); } else if (KEY[e.code] === 'up' || e.code === 'Enter') { e.preventDefault(); enterComputer(); } return; }
     if (KEY[e.code]) { e.preventDefault(); keys.add(KEY[e.code]); if (KEY[e.code] !== 'boost') auto = goal = null; }
     else if (e.repeat) return;
@@ -250,11 +251,11 @@ async function boot() {
   addEventListener('hashchange', route);
 
   // ── day and night inside the computer ──
-  let glowing = 0.5; const C = (a, b) => [new THREE.Color(a), new THREE.Color(b)], TINT = { sun: C('#fff0ea', '#8f7dff'), hs: C('#dfe4ff', '#5a6cf0'), hg: C('#b9a7c4', '#4a1c78'), fog: C('#d6c4ec', '#33238c') };
+  let glowing = 0.5; const C = (a, b) => [new THREE.Color(a), new THREE.Color(b)], TINT = { sun: C('#fff6ea', '#8fd0ff'), hs: C('#dff2ff', '#48a4f0'), hg: C('#9fb9c4', '#0d4a70'), fog: C('#4db8ea', '#0c4a80') };
   const mix = (t, k, n) => t.copy(TINT[k][0]).lerp(TINT[k][1], n);
   function light(n) {
     night.value = n; mix(sun.color, 'sun', n); mix(hemi.color, 'hs', n); mix(hemi.groundColor, 'hg', n); mix(scene.fog.color, 'fog', n); sky.uFog.value.copy(scene.fog.color);
-    if (n < 1) paintSky(0); sun.intensity = 4.2 - n * 3; hemi.intensity = 1.1 + n * 0.25; scene.environmentIntensity = 0.7; for (const m of lit) m.emissiveIntensity = m.userData.base + n * 0.6; glowing = 0.28 + n * 0.3;
+    if (n < 1) paintSky(0); room.light(n); document.body.dataset.light = darkGoal ? 'night' : 'day'; sun.intensity = 4.2 - n * 3; hemi.intensity = 1.1 + n * 0.25; scene.environmentIntensity = 0.7; for (const m of lit) m.emissiveIntensity = m.userData.base + n * 0.6; glowing = 0.28 + n * 0.3;
   }
 
   // ── cameras ──
@@ -352,7 +353,7 @@ async function boot() {
   }
   const inRoom = () => mode === 'room' || mode === 'in' || mode === 'out'; let odd = 0, dressed = 0;
   function draw() {
-    bloom.strength = inRoom() ? 0.2 : glowing; if (!inRoom()) { view.scene = scene; view.camera = camera; return composer.render(); }
+    bloom.strength = inRoom() ? 0.12 + night.value * 0.1 : glowing; if (!inRoom()) { view.scene = scene; view.camera = camera; return composer.render(); }
     if (mode !== 'room' || (odd++ % (level > 2 ? 3 : 2) === 0 && (spot ? spot === 'sofa' : Math.cos(yaw) > 0.2))) { renderer.setRenderTarget(target); renderer.render(scene, screenCam); renderer.setRenderTarget(null); }
     view.scene = room.scene; view.camera = roomCam; composer.render();
   }

@@ -38,6 +38,7 @@ After a change, run `npm run build`, copy everything inside `dist/` over the fil
 |---|---|
 | WASD or arrows | Fly, or walk on an island |
 | Space, X (or the two buttons) | Up (or jump), down |
+| N, or the sun and moon button | Day or night, in the room and in the game |
 | E near an island | Land and hop off. E again gets back on |
 | Shift, H | Faster, roll |
 | Fly to a light circle | Land and hop off |
@@ -47,10 +48,10 @@ After a change, run `npm run build`, copy everything inside `dist/` over the fil
 | Click the arcade machine | Play with the arrows and Space |
 | Slot machine | Pull its lever down with the mouse, from anywhere in the room |
 | Click the floor, or W A S D | Walk around the room. Dragging looks around |
-| Click the dressing table | Pick something on the table, then paint in the mirror. The white pads clean |
+| Click the dressing table | Pick something on the table, then rub it on in the mirror. Each thing only colours its own place, shown by dots. The white pads clean |
 | Click the sofa | Hold the music player. Its buttons change, pause and play the songs |
 | Click the bed | Lie down |
-| N, M, R | Night, projects, start over |
+| M, R | Projects, start over |
 | Esc | Back to the room |
 
 On a phone, drag anywhere to fly and tap a name to go there. Browsers without WebGL get a plain page with the same content.
