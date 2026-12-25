@@ -17,8 +17,8 @@ export const me = {
   // Leave a value empty to hide it.
   links: [
     { label: 'GitHub', url: 'https://github.com/fearlessturtle' },
-    { label: 'LinkedIn', url: '' },
-    { label: 'Email', url: '' }, // for example 'mailto:you@example.com'
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/milena-larissa-%C3%BCnal-876092424' },
+    { label: 'Email', url: 'mailto:milenalarissaunal@gmail.com' },
   ],
 };
 
