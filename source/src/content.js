@@ -23,23 +23,11 @@ export const me = {
 };
 
 // What the notepad on the computer says when somebody opens it.
-export const diary = `The moon is terribly arrogant tonight.
-
-It hangs above the rooftops as though it owns every secret ever whispered beneath it. I opened my curtains just to look at it, and somehow twenty minutes disappeared. I wonder if the moon gets bored of watching us. Imagine seeing thousands of generations fall in love, betray one another, write poems, make promises and die, only to rise again every evening and find us doing precisely the same foolish things.
+export const diary = `It hangs above the rooftops as though it owns every secret ever whispered beneath it. I opened my curtains just to look at it, and somehow twenty minutes disappeared. I wonder if the moon gets bored of watching us. Imagine seeing thousands of generations fall in love, betray one another, write poems, make promises and die, only to rise again every evening and find us doing precisely the same foolish things.
 
 I sometimes think I belong to the night more than I belong to the day.
 
-In daylight, I am expected to be reasonable. To answer messages, remember appointments, eat properly and participate in conversations about ordinary things. But at night, I am allowed to be peculiar. I can stand by the window in my nightdress and wonder whether the stars are actually holes in the ceiling of another universe.
-
-Tonight I thought about my lover.
-
-I wonder what he would say if he knew how often he appears in my strangest thoughts. Not necessarily in romantic scenes. Sometimes I imagine us as two very old people sitting in a garden, arguing about something ridiculous. Sometimes I imagine him finding this notebook after I am gone and reading all the nonsense I have written about the moon, ghosts and the extraordinary tragedy of being alive.
-
-I hope he would laugh. I hope he would recognize me.
-
-There is something rather amusing about loving someone while still feeling like a mysterious creature who has accidentally been placed among humans. I want to be kissed beneath the moon and then immediately discuss whether trees have memories. I want grand declarations of love, but I also want to be left alone in an old library for six hours.
-
-Is that too much to ask?`;
+In daylight, I am expected to be reasonable. To answer messages, remember appointments, eat properly and participate in conversations about ordinary things. But at night, I am allowed to be peculiar. I can stand by the window in my nightdress and wonder whether the stars are actually holes in the ceiling of another universe.`;
 
 // The song in the headphones on the desk. It plays in YouTube's own player.
 //   youtube   the letters after watch?v= in the address of the video
