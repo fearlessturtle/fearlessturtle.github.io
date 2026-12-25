@@ -1,6 +1,6 @@
 # Milena's island
 
-A 3D portfolio made with [three.js](https://threejs.org). It starts in a pastel room with a computer, an arcade machine you can play and a bed you can lie on. Visitors drag to look around and click to go into the screen. There an anime girl rides a mechanical dragon between glowing islands above a glowing sea. She hops off on an island and walks around, and every island is a project.
+A 3D portfolio made with [three.js](https://threejs.org). It starts in a pastel room with a computer, an arcade machine and a slot machine you can play, a sofa with music and a bed you can lie on. Visitors drag to look around and click to go into the screen. There a pixel girl rides a mechanical dragon between glowing islands above a glowing sea. She hops off on an island and walks around, and every island is a project.
 
 ## Run it
 
@@ -40,10 +40,13 @@ After a change, run `npm run build`, copy everything inside `dist/` over the fil
 | Space, X | Up (or jump), down |
 | Shift, H | Faster, roll |
 | Fly to a light circle | Land and hop off |
-| E or Enter | Look inside at a door, otherwise get back on the dragon |
+| E, Enter, or click the dragon | Get back on the dragon |
 | Click a building or its name | Fly there, or open it if you are there |
 | Drag, wheel | Turn the camera, zoom |
-| Click the arcade machine or the bed | Play (arrows and Space), lie down |
+| Click the arcade machine | Play with the arrows and Space |
+| Click the slot machine | Drag the lever down, or press Space |
+| Click the sofa | Listen to music. Left and right change the song |
+| Click the bed | Lie down |
 | N, M, R | Night, projects, start over |
 | Esc | Back to the room |
 
@@ -56,7 +59,8 @@ On a phone, drag anywhere to fly and tap a name to go there. Browsers without We
 | `src/content.js` | Your text and links |
 | `src/world/buildings.js` | One function per building |
 | `src/world/room.js` | The room and the computer |
-| `src/world/arcade.js` | The game on the arcade machine |
+| `src/world/arcade.js`, `src/world/slots.js` | The arcade game and the slot machine |
+| `src/music.js` | The songs, made by the browser |
 | `src/world/skyworld.js` | Floating islands, waterfalls, clouds, sky |
 | `src/world/hero.js` | The girl on the dragon |
 | `src/world/dragon.js` | The dragon and how it flies |

@@ -9,7 +9,7 @@ const SHIP = ['0001000', '0011100', '1111111', '1101011'], HEART = ['01010', '11
 export function makeArcade() {
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; const x = canvas.getContext('2d'), texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
   let best = 0; try { best = +localStorage.getItem('arcade') || 0; } catch { /* private window */ }
-  const g = { state: 'ready', score: 0, lives: 3, wave: 0, ship: W / 2, goal: null, bugs: [], shots: [], bombs: [], bits: [], ox: 0, oy: 0, dir: 1, cool: 0, hurt: 0, t: 0 };
+  const g = { state: 'ready', score: 0, lives: 3, wave: 0, ship: W / 2, goal: null, bugs: [], shots: [], bombs: [], bits: [], ox: 0, oy: 0, dir: 1, cool: 0, hurt: 0, t: 0, tilt: 0 };
   const sprite = (rows, px, py, s, c) => { x.fillStyle = c; rows.forEach((row, b) => [...row].forEach((v, a) => { if (v === '1') x.fillRect(Math.round(px + a * s), Math.round(py + b * s), s, s); })); };
   const text = (s, px, py, size, c, align = 'left') => { x.font = `700 ${size}px "JetBrains Mono Variable", monospace`; x.textAlign = align; x.fillStyle = c; x.fillText(s, px, py); };
   const wave = () => { g.bugs = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) g.bugs.push({ x: 24 + c * 36, y: 44 + r * 27, r }); g.ox = 0; g.oy = Math.min(48, g.wave * 9); g.dir = 1; g.shots = []; g.bombs = []; };
@@ -27,7 +27,7 @@ export function makeArcade() {
     texture.needsUpdate = true;
   }
   function step(dt, move, fire) { // move is -1, 0 or 1
-    g.t += dt; for (const p of g.bits) { p.x += p.a * dt; p.y += p.b * dt; p.l -= dt; } g.bits = g.bits.filter((p) => p.l > 0);
+    g.t += dt; g.tilt += (move - g.tilt) * Math.min(1, dt * 14); for (const p of g.bits) { p.x += p.a * dt; p.y += p.b * dt; p.l -= dt; } g.bits = g.bits.filter((p) => p.l > 0);
     if (g.state === 'play') {
       if (move) { g.goal = null; g.ship += move * 190 * dt; } else if (g.goal !== null) g.ship += Math.max(-260 * dt, Math.min(260 * dt, g.goal - g.ship)); g.ship = Math.max(16, Math.min(W - 16, g.ship)); g.cool -= dt; g.hurt -= dt;
       if (fire && g.cool <= 0) { g.cool = 0.3; g.shots.push({ x: g.ship, y: H - 44 }); audio.tone('square', 880, 420, 0.1, 0.05); }

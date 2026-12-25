@@ -68,14 +68,14 @@ async function boot() {
     stay += ((spot ? 1 : 0) - stay) * (calm ? 1 : 0.055); if (stay < 0.002) { stay = 0; held = null; }
     if (held) {
       const p = room.spots[held], v = smooth(Math.min(1, stay * 1.02));
-      if (held === 'arcade') { const d = Math.max(p.h / 2 / T, p.w / 2 / (T * (W / H))) * 1.12; s1.copy(p.at); s0.copy(p.at); s0.x += p.face[0] * d; s0.y += d * 0.1; }
+      if (p.at) { const d = Math.max(p.h / 2 / T, p.w / 2 / (T * (W / H))) * 1.12; s1.copy(p.at); s0.copy(p.at); s0.x += p.face[0] * d; s0.y += d * 0.1; }
       else { s0.copy(p.from); s0.y += calm ? 0 : Math.sin(t * 1.1) * 0.05; s1.copy(p.to).sub(p.from).applyAxisAngle(UP, lookX); s1.y += lookY * 6; s1.add(s0); }
       rp.lerp(s0, v); ra.lerp(s1, v); rOff.multiplyScalar(1 - v);
     }
     roomCam.position.copy(rp); roomCam.lookAt(ra); roomCam.setViewOffset(W, H, rOff.x, rOff.y, W, H);
   }
   function setMode(m) { mode = m; document.body.dataset.act = m; document.body.dataset.mode = ['land', 'hop', 'walk', 'mount'].includes(m) ? 'fly' : m; }
-  function resize() { W = innerWidth; H = innerHeight; roomCam.aspect = W / H; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); composer.setPixelRatio(ratio); composer.setSize(W, H); if (world) { world.camera.aspect = W / H; world.sky.seedMat.uniforms.uPx.value = (ratio * H) / 900; } }
+  function resize() { W = innerWidth; H = innerHeight; roomCam.aspect = W / H; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); composer.setPixelRatio(ratio); composer.setSize(W, H); if (world) { world.camera.aspect = W / H; } }
   addEventListener('resize', resize);
   // Picture quality. It starts at a guess, then steps down by itself until movement is smooth.
   const LEVELS = [[1.25, 4, 1], [1, 2, 1], [0.85, 2, 1], [0.7, 0, 1], [0.55, 0, 0], [0.42, 0, 0]]; let level = 1, settled = false, before = 0, times = [], last = 0, idle = 8;
@@ -125,25 +125,21 @@ async function boot() {
   const spark = (x, y, z, vx = 0, vy = 0, vz = 0, size = 1) => { const p = sparks[sparkI++ % N]; p.life = 1; p.s = size; p.p.set(x, y, z); p.v.set(vx, vy, vz); };
   const burst = (p, n, speed) => { for (let i = 0; i < n; i++) { const a = i * 2.4, u = 1 - (2 * (i + 0.5)) / n, q = Math.sqrt(1 - u * u); spark(p.x, p.y, p.z, Math.cos(a) * q * speed, u * speed + 2, Math.sin(a) * q * speed, 1.7); } };
 
-  // star rings to fly through
-  const starShape = new THREE.Shape(); for (let i = 0; i <= 10; i++) { const a = (i / 10) * Math.PI * 2 + Math.PI / 2, d = i % 2 ? 2.5 : 4.4; starShape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d); }
-  const starTube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(starShape.getPoints().slice(0, 10).map((p) => new THREE.Vector3(p.x, p.y, 0)), true, 'catmullrom', 0.12), 90, 0.13, 6, true);
-  const rings = [[0, 9, 42], [-24, 13, 30], [26, 11, 26], [-34, 17, -4], [36, 16, -8], [0, 27, -30], [-14, 6, -44], [18, 4, -46]].map(([x, y, z], i) => { const m = new THREE.Mesh(starTube, new THREE.MeshBasicMaterial({ color: GLOW[i % 5], transparent: true })); m.position.set(x, y, z); m.rotation.y = Math.atan2(x, z); scene.add(m); return { m, gone: 0 }; }); rings[0].m.visible = false; rings[0].gone = 1e9; // the letters float there
-
   // the sky is painted into a picture once, and the day sky only when it is asked for
   const painted = {}, skyOnly = new THREE.Scene(), paintSky = (n) => { if (painted[n]) return; painted[n] = true; const was = night.value; night.value = n; skyOnly.add(sky.painter); const cube = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType, generateMipmaps: false }); new THREE.CubeCamera(0.1, 200, cube).update(renderer, skyOnly); sky.sky.material.uniforms[n ? 'uDark' : 'uDay'].value = cube.texture; night.value = was; };
   paintSky(1); await next();
 
   // ── input ──
-  let auto = null, near = null, focus = null, orbit = 0, tilt = 0, zoom = 1, darkGoal = 1, after = null, seat = true, home = null, goal = null, leap = null, skip = null, pending = null, inDoor = false, jumped = false;
+  let auto = null, focus = null, orbit = 0, tilt = 0, zoom = 1, darkGoal = 1, after = null, seat = true, home = null, goal = null, leap = null, skip = null, pending = null, inDoor = false, jumped = false;
   const keys = new Set(), input = { fwd: 0, turn: 0, lift: 0, boost: false };
   const KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'up', KeyX: 'down', KeyC: 'down' };
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Escape') { if (ui.open) ui.hide(); else if (spot) rise(); else leave(); return; }
     if (e.target.closest?.('button, a, .shots') && ['Enter', 'Space', 'ArrowLeft', 'ArrowRight'].includes(e.code)) return;
+    if (mode === 'visit' && e.code === 'KeyE') return mount();
     if (ui.open) return;
-    if (spot) { if (KEY[e.code] || e.code === 'Enter') { e.preventDefault(); if (spot === 'arcade') { if (!e.repeat && (KEY[e.code] === 'up' || e.code === 'Enter')) room.game.press(); if (KEY[e.code]) keys.add(KEY[e.code]); } else if (KEY[e.code] !== 'l' && KEY[e.code] !== 'r') rise(); } return; }
+    if (spot) { if (KEY[e.code] || e.code === 'Enter') { e.preventDefault(); if (spot === 'arcade') { if (!e.repeat && (KEY[e.code] === 'up' || e.code === 'Enter')) room.game.press(); if (KEY[e.code]) keys.add(KEY[e.code]); } else if (spot === 'slots') { if (!e.repeat) room.slots.press(); } else if (spot === 'sofa' && (KEY[e.code] === 'l' || KEY[e.code] === 'r')) { if (!e.repeat) audio.music?.skip(KEY[e.code] === 'l' ? -1 : 1); } else if (KEY[e.code] !== 'l' && KEY[e.code] !== 'r') rise(); } return; }
     if (mode === 'room') { if (KEY[e.code] === 'l' || KEY[e.code] === 'r') { e.preventDefault(); keys.add(KEY[e.code]); turned(); } else if (KEY[e.code] || e.code === 'Enter') { e.preventDefault(); enterComputer(); } return; }
     if (KEY[e.code]) { e.preventDefault(); keys.add(KEY[e.code]); if (KEY[e.code] !== 'boost') auto = goal = null; }
     else if (e.repeat) return;
@@ -160,10 +156,10 @@ async function boot() {
   const hitBoxes = layout.plots.map((p) => { const m = new THREE.Mesh(new THREE.BoxGeometry(16, 13, 13)); m.position.copy(p.site).add(new THREE.Vector3(0, 5, 0)); m.rotation.y = p.yaw; m.userData.act = p.id; m.updateMatrixWorld(); return m; });
   const playing = () => mode === 'fly' || mode === 'walk';
   // sit down at the arcade machine or lie down on the bed, and get up again
-  function sit(id) { spot = held = id; lookX = lookY = 0; keys.clear(); audio.hop(); document.body.dataset.spot = id; turned(); canvas.style.cursor = ''; }
-  function rise() { if (!spot) return; room.game.rest(); spot = null; keys.clear(); delete document.body.dataset.spot; }
+  function sit(id) { spot = held = id; lookX = lookY = 0; keys.clear(); audio.hop(); document.body.dataset.spot = id; if (id === 'sofa') { audio.playMusic(); document.querySelector('#sound').setAttribute('aria-pressed', true); } turned(); canvas.style.cursor = ''; }
+  function rise() { if (!spot) return; room.game.rest(); room.slots.drop(); if (spot === 'sofa') audio.music?.stop(); spot = null; keys.clear(); delete document.body.dataset.spot; }
   const aimShip = (e) => { const p = room.spots.arcade, y = tmpR.copy(p.at).setZ(p.at.z - 1.35).project(roomCam).x, z = tmpR.copy(p.at).setZ(p.at.z + 1.35).project(roomCam).x, n = (e.clientX / innerWidth) * 2 - 1; room.game.aim(clamp((n - y) / (z - y), 0, 1)); };
-  const pick = (e) => { ndc.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); const r = mode === 'room'; ray.setFromCamera(ndc, r ? roomCam : camera); return ray.intersectObjects(r ? room.hits : hitBoxes, true)[0]?.object.userData.act ?? (r && facing() ? 'enter' : undefined); };
+  const pick = (e) => { ndc.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); const r = mode === 'room'; ray.setFromCamera(ndc, r ? roomCam : camera); if (!seat && !r && ray.ray.distanceToPoint(S.pos) < 3.2) return 'dragon'; return ray.intersectObjects(r ? room.hits : hitBoxes, true)[0]?.object.userData.act ?? (r && facing() ? 'enter' : undefined); };
   canvas.addEventListener('pointerdown', (e) => {
     ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch { /* already gone */ } moved = 0;
     if (spot === 'arcade') { room.game.press(); aimShip(e); }
@@ -174,14 +170,15 @@ async function boot() {
     if (!p) { if (e.pointerType === 'mouse') canvas.style.cursor = (mode === 'room' || mode === 'visit' || playing()) && pick(e) ? 'pointer' : playing() || mode === 'room' ? 'grab' : ''; return; }
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved = Math.max(moved, Math.hypot(p.x - p.x0, p.y - p.y0));
     if (e.pointerId === stickId) { if (moved < 8) return; auto = goal = null; stick.classList.add('on'); thumb.set(p.x - p.x0, p.y - p.y0); const l = Math.min(1, thumb.length() / 56); thumb.setLength(l); knob.style.translate = `${thumb.x * 56}px ${thumb.y * 56}px`; }
-    else if (spot === 'arcade') aimShip(e); else if (spot) { lookX = clamp(lookX + dx * 0.004, -1.1, 1.1); lookY = clamp(lookY + dy * 0.003, -0.9, 0.7); }
+    else if (spot === 'arcade') aimShip(e); else if (spot === 'slots') { if (moved > 8) room.slots.drag((p.y - p.y0) / (H * 0.22)); } else if (spot) { lookX = clamp(lookX + dx * 0.004, -1.1, 1.1); lookY = clamp(lookY + dy * 0.003, -0.9, 0.7); }
     else if (mode === 'room') { if (moved > 8) { yawGoal += dx * 0.0042; pitchGoal = clamp(pitchGoal + dy * 0.0025, -0.4, 0.4); turned(); } }
     else if (playing() && e.pointerType === 'mouse') { orbit -= dx * 0.005; tilt = clamp(tilt + dy * 0.004, -0.5, 0.9); }
   });
   const up = (e) => {
     ptr.delete(e.pointerId); if (e.pointerId === stickId) { stickId = null; thumb.set(0, 0); stick.classList.remove('on'); }
-    if (e.type !== 'pointerup' || moved > 8 || spot === 'arcade') return; if (spot) return rise(); const act = (mode === 'room' || mode === 'visit' || playing()) && pick(e); if (!act) return;
-    if (act === 'enter') enterComputer(); else if (room.spots[act]) sit(act); else { const p = plotOf(act); if (p.app && (mode === 'room' || ((mode === 'walk' || mode === 'visit') && p === home))) openApp(p); else go(act); }
+    if (spot === 'slots') { if (moved > 8) room.slots.drop(); else room.slots.press(); return; }
+    if (e.type !== 'pointerup' || moved > 8 || spot === 'arcade') return; if (spot === 'sofa' && pick(e) === 'record') return audio.music?.skip(1); if (spot) return rise(); const act = (mode === 'room' || mode === 'visit' || playing()) && pick(e); if (!act) return;
+    if (act === 'enter') enterComputer(); else if (act === 'dragon') mount(); else if (act === 'record') sit('sofa'); else if (room.spots[act]) sit(act); else { const p = plotOf(act); if (p.app && (mode === 'room' || ((mode === 'walk' || mode === 'visit') && p === home))) openApp(p); else go(act); }
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (spot) return; if (mode === 'room' && e.deltaY < 0) enterComputer(); else zoom = clamp(zoom * Math.exp(e.deltaY * 0.0008), 0.6, 2); }, { passive: false });
@@ -199,7 +196,7 @@ async function boot() {
   function land(plot, then) { auto = null; home = plot; keys.clear(); setMode('land'); leap = { t: 0, from: S.pos.clone(), to: plot.at(0, 1.9, 8.2), h: S.h + turnTo(S.h, plot.yaw + Math.PI), then }; }
   function hopOff() { const { then } = leap; seat = false; audio.hop(); P.h = home.yaw + Math.PI; P.v = P.vy = 0; leap = { t: 0, from: hero.root.position.clone(), to: home.at(0, 0.02, 4.6), then }; burst(leap.from, 16, 3); setMode('hop'); }
   function mount() { if (mode !== 'walk' && mode !== 'visit') return; ui.hide(true); focus = goal = null; keys.clear(); audio.hop(); leap = { t: 0, from: P.pos.clone(), dragon: S.pos.clone() }; burst(P.pos, 16, 3); setMode('mount'); }
-  function act() { if (mode !== 'walk') return; if (inDoor) visit(home); else mount(); }
+  function act() { mount(); }
   function walkTo(plot) { goal = { p: plot.at(0, 0, DOOR), plot }; }
   function place(plot) { seat = false; home = plot; P.pos.copy(plot.at(0, 0.02, DOOR)); P.h = plot.yaw; P.v = P.vy = 0; S.pos.copy(plot.at(...PERCH)); S.h = plot.yaw + Math.PI - 0.6; S.v = S.vy = S.turn = 0; S.vel.set(0, 0, 0); cut = true; }
   function go(id) {
@@ -311,19 +308,18 @@ async function boot() {
     }
     sparkT -= dt; if (S.v > 9 && sparkT < 0) { sparkT = S.v > 25 ? 0.018 : 0.04; const q = sparkI % 2 ? 6 : -6; spark(S.pos.x + Math.cos(S.h) * q, S.pos.y + 0.4, S.pos.z - Math.sin(S.h) * q, 0, -0.6, 0); }
     sparks.forEach((p, i) => { p.life = Math.max(0, p.life - dt * 0.9); p.v.multiplyScalar(Math.exp(-dt * 1.8)); p.p.addScaledVector(p.v, dt); sparkMesh.setMatrixAt(i, m4.compose(p.p, q0, vv.setScalar(p.life * p.s))); }); sparkMesh.instanceMatrix.needsUpdate = true;
-    for (const g of rings) { if (g.gone > 0) { g.gone -= dt; g.m.visible = g.gone <= 0; continue; } g.m.rotation.z = t * 0.5; g.m.scale.setScalar(1 + Math.sin(t * 2.4 + g.m.position.x) * 0.05); if (mode === 'fly' && g.m.position.distanceTo(S.pos) < 4) { g.gone = 9; g.m.visible = false; burst(g.m.position, 46, 11); audio.star(); S.v = Math.min(44, S.v + 14); } }
 
     if (mode === 'fly' && !auto && !ui.open) for (const p of layout.plots) { const d = p.pad.distanceTo(S.pos); if (p === skip) { if (d > 17) skip = null; } else if (d < 7.5) { land(p); break; } }
-    near = mode === 'walk' && inDoor ? home : null; ui.prompt(mode === 'walk' && !ui.open && !goal, near);
+    ui.prompt(mode === 'walk' && !ui.open);
     if (Math.abs(darkGoal - night.value) > 0.001) light(clamp(night.value + Math.sign(darkGoal - night.value) * dt * (calm ? 99 : 0.8), 0, 1));
-    for (const u of updates) u(calm ? 6 : t); sky.update(t, seat ? S.pos : P.pos, dt); aim(dt, t); if (inRoom()) { if (spot === 'arcade') { if (stay > 0.6) room.game.step(dt, (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), keys.has('up') || keys.has('u') || ptr.size > 0); } else if (mode === 'room') yawGoal += ((keys.has('l') ? 1 : 0) - (keys.has('r') ? 1 : 0)) * dt * 1.7; room.update(t, !!held); aimRoom(t); }
+    for (const u of updates) u(calm ? 6 : t); sky.update(t, seat ? S.pos : P.pos, dt); aim(dt, t); if (inRoom()) { if (held === 'slots') room.slots.step(dt); if (spot === 'arcade') { if (stay > 0.6) room.game.step(dt, (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), keys.has('up') || keys.has('u') || ptr.size > 0); } else if (mode === 'room') yawGoal += ((keys.has('l') ? 1 : 0) - (keys.has('r') ? 1 : 0)) * dt * 1.7; room.update(t, !!held, spot === 'sofa' && audio.on ? audio.music : null); aimRoom(t); }
     // names above the islands
     camera.updateMatrixWorld(); if (playing() && !ui.open) for (const p of layout.plots) { vv.copy(p.site); vv.y += p.view.height * 2 + 4; const d = vv.distanceTo(S.pos); vv.project(camera); ui.label(p.id, vv.z < 1, (vv.x * 0.5 + 0.5) * W, (0.5 - vv.y * 0.5) * H, d, p === home || d < 24); }
   }
   const inRoom = () => mode === 'room' || mode === 'in' || mode === 'out'; let odd = 0;
   function draw() {
     bloom.strength = inRoom() ? 0.2 : glowing; if (!inRoom()) { view.scene = scene; view.camera = camera; return composer.render(); }
-    if (mode !== 'room' || (!held && odd++ % (level > 2 ? 3 : 2) === 0 && Math.cos(yaw) > 0.3)) { renderer.setRenderTarget(target); renderer.render(scene, screenCam); renderer.setRenderTarget(null); }
+    if (mode !== 'room' || (odd++ % (level > 2 ? 3 : 2) === 0 && (held ? held === 'sofa' : Math.cos(yaw) > 0.3))) { renderer.setRenderTarget(target); renderer.render(scene, screenCam); renderer.setRenderTarget(null); }
     view.scene = room.scene; view.camera = roomCam; composer.render();
   }
 
@@ -339,5 +335,5 @@ async function boot() {
   // If the graphics card shows nothing at all in there, switch to the simplest way of drawing.
   let checked = 0, seen = 0; function check() { if (++seen < 30) return; checked = 1; const g = renderer.getContext(), w = g.drawingBufferWidth, px = new Uint8Array(w * 4); g.readPixels(0, g.drawingBufferHeight >> 1, w, 1, g.RGBA, g.UNSIGNED_BYTE, px); let lit = 0; for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] > 24) lit++; if (lit < w * 0.05) { settled = true; quality(4); } }
   step(0.016); renderer.setRenderTarget(target); renderer.render(scene, screenCam); renderer.setRenderTarget(null); room.glass.material.map = target.texture; draw(); last = performance.now(); renderer.setAnimationLoop(loop); document.body.classList.add('playable'); route(); if (wanted && mode === 'room' && !ui.open) enterComputer();
-  if (import.meta.env.DEV) window.app = { sit, rise, get spot() { return spot; }, composer, step, draw, S, layout, renderer, scene, camera, room, letters, bloom, quality, P, hero, act, mount, rings, openApp: (id) => openApp(plotOf(id)), get seat() { return seat; }, get inDoor() { return inDoor; }, turn: (v) => { yaw = yawGoal = v; }, go, reset, ui, light, get mode() { return mode; }, get near() { return near; }, set dark(v) { darkGoal = v; }, stop: () => renderer.setAnimationLoop(null) };
+  if (import.meta.env.DEV) window.app = { audio, sit, rise, get spot() { return spot; }, composer, step, draw, S, layout, renderer, scene, camera, room, letters, bloom, quality, P, hero, act, mount, openApp: (id) => openApp(plotOf(id)), get seat() { return seat; }, get inDoor() { return inDoor; }, turn: (v) => { yaw = yawGoal = v; }, go, reset, ui, light, get mode() { return mode; }, set dark(v) { darkGoal = v; }, stop: () => renderer.setAnimationLoop(null) };
 }

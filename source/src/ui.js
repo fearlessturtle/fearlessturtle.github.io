@@ -76,8 +76,8 @@ export const ui = {
     const b = this.labels[id], show = front && !close && x > 40 && x < innerWidth - 40 && y > 70 && y < innerHeight - 90;
     b.classList.toggle('on', show); if (show) { b.style.translate = `calc(${x.toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 100%)`; }
   },
-  // E: look inside when she is at a door, otherwise call the dragon
-  prompt(on, plot) { const b = $('#prompt'), state = on ? (plot ? 'door' : 'ride') : ''; if (b.dataset.state === state) return; b.dataset.state = state; b.classList.toggle('on', on); b.tabIndex = on ? 0 : -1; if (on) b.setAttribute('aria-label', plot ? 'Look inside ' + plot.title : 'Ride the dragon'); },
+  // E, or a tap: call the dragon and get back on
+  prompt(on) { const b = $('#prompt'); if (this.asked === on) return; this.asked = on; b.classList.toggle('on', on); b.tabIndex = on ? 0 : -1; },
   // a project that runs inside the site
   app(plot, onEnd) {
     const box = $('#inside'), frame = el('iframe', { src: plot.app, title: plot.title, allow: 'fullscreen' }); box.prepend(frame); box.hidden = false; setHash('#' + plot.id); frame.onload = () => frame.contentWindow?.focus();

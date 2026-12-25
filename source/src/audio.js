@@ -1,6 +1,12 @@
 // All sounds are made in the browser. Nothing plays until the visitor turns sound on.
 let ctx, out, engine, engineGain;
+import { makeMusic } from './music.js';
+
+let music;
 export const audio = {
+  // songs for the sofa. Asking for music turns the sound on.
+  get music() { return music; },
+  playMusic() { if (!this.on) this.toggle(); music ??= makeMusic(ctx, out); music.start(); },
   on: false,
   toggle() {
     if (!ctx) {
