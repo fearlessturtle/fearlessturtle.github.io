@@ -29,6 +29,8 @@ export function makeKeyboard() {
 }
 
 // ── the screen: a desktop, and in front of it the window with the game ──
+const PAPERS = [['#c9dcff', '#e3d6ff', '#ffe0ea'], ['#ffc9a8', '#ff9fc4', '#8f7be0'], ['#1c2a6a', '#3f4fb0', '#8f7be0'], ['#c4f5dc', '#a9e2f5', '#b8c4ff'], ['#ffe9a8', '#ffc4d8', '#ffd9f0']]; // wallpapers
+
 export function makeDesktop(scene, hot, glass, S) {
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; const x = canvas.getContext('2d'), map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   const back = new THREE.Mesh(new THREE.PlaneGeometry(S.w, S.h), new THREE.MeshBasicMaterial({ map, color: new THREE.Color(0.9, 0.9, 0.9) })); back.position.copy(S.at); back.position.z -= 0.009; scene.add(hot(back, 'desktop'));
@@ -36,14 +38,14 @@ export function makeDesktop(scene, hot, glass, S) {
   const less = Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(0.42, barH * 1.25)), { visible: false }); less.position.set(S.w / 2 - 0.36, S.h / 2 - barH / 2, 0.012); glass.add(hot(less, 'minimise'));
   { const b = strip.getContext('2d'); b.fillStyle = '#e4dcff'; b.fillRect(0, 0, W, 44); b.fillStyle = '#3a2a66'; b.font = `600 22px ${MONO}`; b.fillText('pandora.exe', 18, 30); b.fillStyle = '#ffffff'; b.beginPath(); b.roundRect(W - 116, 5, 68, 34, 8); b.fill(); b.fillStyle = '#3a2a66'; b.fillRect(W - 93, 24, 22, 4); }
   const area = document.createElement('textarea'); area.id = 'typing'; area.setAttribute('aria-label', 'Notepad'); area.spellcheck = false; area.autocapitalize = 'off'; area.maxLength = 9000; area.value = FIRST; try { const old = localStorage.getItem('diary2'); if (old !== null) area.value = old.slice(0, 9000); } catch { /* private window */ } document.body.append(area); area.selectionStart = area.selectionEnd = area.value.length;
-  let gone = 0, goal = 0, open = true, scroll = 0, dirty = true, blink = 0, cols = 60, follow = false; // follow: keep the caret in view, but not while you scroll to read
+  let paper = 0, gone = 0, goal = 0, open = true, scroll = 0, dirty = true, blink = 0, cols = 60, follow = false; // follow: keep the caret in view, but not while you scroll to read
   const cat = [[1, 0, 0, 0, 1], [1, 1, 0, 1, 1], [1, 1, 1, 1, 1], [1, 2, 1, 2, 1], [1, 1, 3, 1, 1], [0, 1, 1, 1, 0]];
   const save = () => { try { localStorage.setItem('diary2', area.value); } catch { /* private window */ } };
   // break the text into rows of the window; every row knows where it starts in the text
   function rows() { const out = []; let at = 0; for (const line of area.value.split('\n')) { let from = 0; do { let cut = Math.min(line.length, from + cols); if (cut < line.length) { const sp = line.lastIndexOf(' ', cut); if (sp > from + 8) cut = sp + 1; } out.push({ t: line.slice(from, cut), at: at + from, first: from === 0 }); from = cut; } while (from < line.length); at += line.length + 1; } return out; }
   const caretRow = (r) => { const c = area.selectionEnd; let n = 0; r.forEach((q, i) => { if (q.at <= c) n = i; }); return n; }, SEEN = Math.floor((NOTE.h - 74) / ROW);
   function draw() {
-    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#c9dcff'); g.addColorStop(0.5, '#e3d6ff'); g.addColorStop(1, '#ffe0ea'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.35)'; for (const [a, b, r] of [[980, 170, 120], [1090, 190, 90], [870, 200, 80], [260, 560, 110], [380, 590, 80]]) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }
+    const g = x.createLinearGradient(0, 0, W, H); PAPERS[paper].forEach((c, i) => g.addColorStop(i / 2, c)); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.35)'; for (const [a, b, r] of [[980, 170, 120], [1090, 190, 90], [870, 200, 80], [260, 560, 110], [380, 590, 80]]) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }
     x.textAlign = 'center'; const icon = (a, b, name, art) => { x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.roundRect(a, b, 84, 84, 18); x.fill(); art(a, b); x.fillStyle = '#3a2a66'; x.font = `600 20px ${MONO}`; x.fillText(name, a + 42, b + 110); };
     icon(50, 66, 'pandora.exe', (a, b) => { x.fillStyle = '#2f55c8'; x.fillRect(a + 14, b + 14, 56, 56); x.fillStyle = '#58cc6c'; x.fillRect(a + 26, b + 36, 32, 8); x.fillStyle = '#4a3a6a'; x.fillRect(a + 32, b + 44, 20, 8); x.fillRect(a + 38, b + 52, 8, 8); }); icon(50, 210, 'diary.txt', (a, b) => { x.fillStyle = '#fff3c4'; x.fillRect(a + 20, b + 12, 44, 60); x.fillStyle = '#b79bff'; for (let i = 0; i < 4; i++) x.fillRect(a + 27, b + 24 + i * 11, i === 3 ? 18 : 30, 4); }); icon(50, 354, 'cat.png', (a, b) => cat.forEach((r, j) => r.forEach((v, i) => { if (v) { x.fillStyle = ['', '#b79bff', '#3a2a66', '#ff8fc4'][v]; x.fillRect(a + 17 + i * 10, b + 13 + j * 10, 10, 10); } })));
     if (open) {
@@ -56,7 +58,7 @@ export function makeDesktop(scene, hot, glass, S) {
   }
   const seen = () => { dirty = true; blink = 0; }, changed = () => { follow = true; seen(); }; area.addEventListener('input', () => { changed(); save(); }); area.addEventListener('select', seen); draw(); document.fonts?.ready.then(() => { dirty = true; });
   const desk = {
-    area, get minimised() { return goal === 1; }, get noteOpen() { return open; }, minimise() { goal = 1; seen(); }, restore(now) { goal = 0; if (now) gone = 0; seen(); },
+    area, wallpaper() { paper = (paper + 1) % PAPERS.length; seen(); }, get minimised() { return goal === 1; }, get noteOpen() { return open; }, minimise() { goal = 1; seen(); }, restore(now) { goal = 0; if (now) gone = 0; seen(); },
     focus() { if (goal === 1 && open) { area.focus({ preventScroll: true }); seen(); } }, blur() { area.blur(); }, get text() { return area.value; },
     type(k, shift) { // a key on the keyboard in the room
       if (goal === 0 || !open) return; const at = area.selectionStart, end = area.selectionEnd; if (k.code === 'Backspace') area.setRangeText('', at === end ? Math.max(0, at - 1) : at, end, 'end'); else { const t = k.code === 'Enter' ? '\n' : k.code === 'Space' ? ' ' : k.code === 'Tab' ? '  ' : k.name.length === 1 ? (shift ? k.name.toUpperCase() : k.name) : ''; if (!t || area.value.length >= 9000) return; area.setRangeText(t, at, end, 'end'); } changed(); save();

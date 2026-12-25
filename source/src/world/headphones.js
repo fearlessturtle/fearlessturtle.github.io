@@ -12,7 +12,7 @@ export function makeHeadphones(scene, hot, x, y, z) {
     k.add(new THREE.ConeGeometry(0.2, 0.36, 4), '#fff8fb', { p: [s * 0.27, 0.86, 0], r: [0, 0.785, -s * 0.35], s: [1, 1, 0.5] }); k.add(new THREE.ConeGeometry(0.11, 0.22, 4), '#ffb4d8', { p: [s * 0.27, 0.84, 0.07], r: [0, 0.785, -s * 0.35], s: [1, 1, 0.5], mat: 'lamp' });
   }
   const group = new THREE.Group(), home = new THREE.Vector3(x, y, z), eye = new THREE.Vector3(); group.add(k.build()); group.position.copy(home);
-  const touch = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.7, 0.9)); touch.visible = false; touch.position.y = 0.1; group.add(touch); scene.add(hot(group, 'headphones'));
+  scene.add(hot(group, 'headphones'));
 
   // the player, and a cushion at each side of the view while they are on
   const card = document.createElement('div'); card.id = 'song'; card.hidden = true;

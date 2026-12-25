@@ -7,6 +7,7 @@ import { makeSlots } from './slots.js';
 import { makeKeyboard, makeDesktop } from './computer.js';
 import { makeAlbum } from './album.js';
 import { makeHeadphones } from './headphones.js';
+import { makeThings } from './things.js';
 import { makeNovel } from './novel.js';
 
 export const SCREEN = { w: 5.6, h: 3.15, at: new THREE.Vector3(0, 5.35, -0.9) };
@@ -33,7 +34,7 @@ const picture = (kind) => paint(512, 640, (x, w, h) => { // three prints for the
 });
 
 // A soft toy that sits: 'bunny', 'cat' or 'dragon'.
-function plush(c, c2, kind) {
+export function plush(c, c2, kind) {
   const k = new Kit(), o = { mat: 'cloth', seg: 20 }; k.ball(0.5, c, 0, 0.48, 0, { ...o, s: [1, 1, 0.9] }); k.ball(0.3, c2, 0, 0.45, 0.27, { ...o, s: [1, 1.05, 0.7] }); k.ball(0.47, c, 0, 1.22, 0.05, { ...o, s: [1.1, 0.95, 0.95] }); k.ball(0.2, c2, 0, 1.12, 0.42, { ...o, s: [1.15, 0.8, 0.7] });
   for (const s of [-1, 1]) { k.ball(0.2, c, s * 0.3, 0.16, 0.42, { ...o, s: [0.9, 0.8, 1.3] }); k.ball(0.11, c2, s * 0.3, 0.16, 0.65, { ...o, s: [1, 1, 0.5] }); k.ball(0.15, c, s * 0.5, 0.62, 0.16, { ...o, s: [0.8, 1.35, 0.8], r: [0, 0, s * 0.5] }); k.ball(0.055, '#3a1530', s * 0.21, 1.27, 0.46, { mat: 'gloss', seg: 10 }); k.ball(0.07, '#ff8fb8', s * 0.33, 1.12, 0.4, { ...o, s: [1.2, 0.7, 0.5] });
     if (kind === 'bunny') { k.ball(0.15, c, s * 0.2, 1.95, 0, { ...o, s: [0.85, 2.7, 0.6], r: [0, 0, -s * 0.14] }); k.ball(0.09, c2, s * 0.2, 1.95, 0.07, { ...o, s: [0.8, 3, 0.4], r: [0, 0, -s * 0.14] }); } else k.add(new THREE.ConeGeometry(0.17, kind === 'cat' ? 0.34 : 0.42, 12), kind === 'cat' ? c : c2, { p: [s * 0.28, 1.7, 0.02], r: [kind === 'cat' ? 0 : -0.4, 0, -s * 0.3], mat: 'cloth' });
@@ -87,7 +88,7 @@ function furnish(scene, k, hot) {
   const seatTop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 9, 5.8)); seatTop.position.set(L + 1, 4.2, vz); seatTop.updateMatrixWorld(); k.cyl(1.05, 1.05, 0.5, '#d9ccff', L + 3.3, 1.6, vz, { mat: 'cloth' }); k.cyl(0.12, 0.7, 1.6, '#e6cbe6', L + 3.3, 0, vz, { mat: 'metal' });
   hot(seatTop, 'vanity');
   // plush animals
-  for (const [a, b, kind, x, y, z, ry, q] of [['#fff0f7', '#ffc6e0', 'bunny', L + 2.9, 2.35, bz + 1.9, 1.3, 1.3], ['#ffc6e0', '#fff0f7', 'cat', L + 3, 2.35, bz - 1.4, 1.75, 1.15], ['#d9b8ff', '#fff0f7', 'bunny', 2.2, 2.25, 22.3, 3.3, 1.15], ['#fff0f7', '#ffb4d8', 'cat', -4.55, 3.18, 1, 0.5, 0.55]]) { const g = plush(a, b, kind); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(q); scene.add(g); }
+  for (const [a, b, kind, x, y, z, ry, q] of [['#fff0f7', '#ffc6e0', 'bunny', L + 2.9, 2.35, bz + 1.9, 1.3, 1.3], ['#ffc6e0', '#fff0f7', 'cat', L + 3, 2.35, bz - 1.4, 1.75, 1.15], ['#d9b8ff', '#fff0f7', 'bunny', 2.2, 2.25, 22.3, 3.3, 1.15]]) { const g = plush(a, b, kind); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(q); scene.add(g); }
   // the arcade machine
   const a = new Kit(); a.box(3, 1.1, 2.6, '#c4ecd9', 0, 0, 0); a.box(3, 2.3, 2.6, '#c4ecd9', 0, 1.1, 0); a.box(3, 0.4, 3.2, '#c4ecd9', 0, 3.4, 0.35, { r: [0.12, 0, 0] }); a.box(3, 3.4, 1.7, '#c4ecd9', 0, 3.6, -0.45); a.box(3, 1.1, 2.4, '#c4ecd9', 0, 7, -0.1);
   for (const s of [-1.55, 1.55]) { a.box(0.12, 8.2, 2.7, '#d9ccff', s, 0, -0.05); a.box(0.05, 7.9, 0.05, s < 0 ? '#b4c0ff' : '#dcb4ff', s, 0.15, 1.33, { mat: 'lamp', round: 0 }); }
@@ -155,13 +156,13 @@ export function makeRoom(screenTexture, plots) {
   // monitor
   k.box(S.w + 0.12, S.h + 0.16, 0.12, BLACK, 0, S.at.y - S.h / 2 - 0.1, S.at.z - 0.08, { round: 0.04 }); k.box(S.w - 1.2, S.h - 1, 0.3, COAL, 0, S.at.y - S.h / 2 + 0.4, S.at.z - 0.28, { round: 0.12 }); k.box(0.34, 1.5, 0.16, GREY, 0, 3.18, -1.32, { mat: 'metal' }); k.box(2.5, 0.06, 1.35, GREY, 0, 3.18, -1.1, { mat: 'metal', round: 0.025 }); k.ball(0.022, '#ffb4d8', S.w / 2 - 0.14, S.at.y - S.h / 2 - 0.06, S.at.z - 0.01, { mat: 'lamp', seg: 8 });
   // light bar on the monitor
-  k.cyl(0.07, 0.07, 3, BLACK, 0, S.at.y + S.h / 2 - 1.32, S.at.z + 0.12, { r: [0, 0, Math.PI / 2], mat: 'metal' }); k.box(2.8, 0.03, 0.05, '#fff1ea', 0, S.at.y + S.h / 2 + 0.09, S.at.z + 0.13, { mat: 'soft', round: 0 });
+  k.cyl(0.07, 0.07, 3, BLACK, 0, S.at.y + S.h / 2 - 1.32, S.at.z + 0.12, { r: [0, 0, Math.PI / 2], mat: 'metal' }); 
 
   // mat, keyboard and mouse
   k.box(7, 0.025, 2.05, '#fffaf4', 0.5, 3.18, 0.28, { round: 0.01, mat: 'matte' }); k.box(6.96, 0.012, 0.018, '#ffb0d4', 0.5, 3.19, 1.3, { mat: 'lamp', round: 0 });
   const kb = new Kit(); kb.box(3.3, 0.12, 1.2, '#fffaf4', 0, 0, 0, { round: 0.04, mat: 'metal' }); kb.box(3.24, 0.02, 1.14, '#f8bad6', 0, 0.115, 0, { mat: 'soft', round: 0 });
   const keyboard = makeKeyboard(), kg = kb.build(); kg.position.set(-0.35, 3.21, 0.4); kg.rotation.x = 0.06; kg.add(keyboard.group); keyboard.group.traverse((o) => { o.userData.act = 'key'; }); hits.push(keyboard.caps); scene.add(kg);
-  k.ball(0.27, '#fffaf4', 2.45, 3.25, 0.42, { s: [0.72, 0.62, 1.3], mat: 'gloss', seg: 36 }); k.box(0.035, 0.05, 0.14, '#ffb4d8', 2.45, 3.385, 0.22, { mat: 'lamp' }); k.tube([[2.45, 3.23, 0.1], [2.5, 3.21, -0.5], [2.9, 3.21, -1.4], [3, 3.21, -2.3]], 0.018, BLACK, { seg: 24 });
+  k.tube([[2.45, 3.23, 0.1], [2.5, 3.21, -0.5], [2.9, 3.21, -1.4], [3, 3.21, -2.3]], 0.018, BLACK, { seg: 24 });
 
   // the computer: glass side, fans, cooling tubes and cards
   const px = 4.95, pz = -0.95, py = 3.18; k.box(1.75, 0.08, 2.5, BLACK, px, py + 0.06, pz, { mat: 'metal' }); k.box(1.75, 0.08, 2.5, BLACK, px, py + 3.05, pz, { mat: 'metal' }); k.box(0.06, 3, 2.5, BLACK, px + 0.86, py + 0.08, pz, { mat: 'metal' }); k.box(1.75, 3, 0.06, BLACK, px, py + 0.08, pz - 1.22, { mat: 'metal' }); for (const x of [-0.84, 0.84]) k.box(0.07, 3, 0.07, BLACK, px + x, py + 0.08, pz + 1.2, { mat: 'metal' });
@@ -170,14 +171,10 @@ export function makeRoom(screenTexture, plots) {
   const fans = []; const fan = (x, y, z, r, c, rx) => { k.torus(r, 0.035, c, x, y, z, { mat: 'lamp', r: [rx, 0, 0], seg: 48 }); k.torus(r + 0.07, 0.05, BLACK, x, y, z, { r: [rx, 0, 0], seg: 40 }); const f = new Kit(); f.cyl(r * 0.28, r * 0.28, 0.07, BLACK, 0, -0.035, 0, { r: [Math.PI / 2, 0, 0], seg: 20 }); for (let i = 0; i < 9; i++) { const a = i * 0.698; f.box(r * 0.62, r * 0.4, 0.02, '#cbbdf2', Math.cos(a) * r * 0.58, Math.sin(a) * r * 0.58 - r * 0.2, 0, { r: [0.5, 0, a], round: 0 }); } const g = f.build(); g.position.set(x, y, z); g.rotation.x = rx; scene.add(g); fans.push(g); };
   fan(px - 0.32, py + 2.15, pz - 0.98, 0.3, '#ffc6e0', 0); [0.58, 1.55, 2.52].forEach((y, i) => fan(px + 0.35, py + y, pz + 1.12, 0.38, PASTEL[i], 0)); k.tube([[px - 0.15, py + 2.2, pz - 0.9], [px - 0.2, py + 2.5, pz - 0.2], [px - 0.5, py + 2.85, pz + 0.3], [px - 0.6, py + 2.95, pz + 0.8]], 0.045, '#ffb4d8', { mat: 'soft', seg: 30 }); k.tube([[px - 0.45, py + 2.2, pz - 0.9], [px - 0.55, py + 2.55, pz - 0.4], [px - 0.65, py + 2.8, pz], [px - 0.7, py + 2.95, pz + 0.5]], 0.045, '#f4c4dc', { mat: 'soft', seg: 30 }); k.box(0.02, 2.96, 2.4, '#fff', px - 0.87, py + 0.1, pz, { mat: 'glass', round: 0 }); k.box(1.62, 2.94, 0.02, '#fff', px, py + 0.1, pz + 1.22, { mat: 'glass', round: 0 });
 
-  // speakers, headphones, cup, books, tablet
-  for (const x of [-3.55, 3.45]) { k.box(0.78, 1.35, 0.8, '#fffaf4', x, 3.18, -1.35, { round: 0.06 }); k.torus(0.25, 0.022, '#ffb0d8', x, 3.56, -0.94, { mat: 'lamp' }); k.add(new THREE.SphereGeometry(0.23, 24, 10, 0, 6.3, 0, 1.1), '#cbbdf2', { p: [x, 3.56, -1.14], r: [Math.PI / 2, 0, 0] }); k.cyl(0.1, 0.1, 0.05, '#f6cde0', x, 4.17, -0.96, { r: [Math.PI / 2, 0, 0], mat: 'metal' }); }
+  // headphones; what else is on the desk is in things.js
   k.cyl(0.42, 0.45, 0.05, BLACK, -3.1, 3.18, 0.5, { mat: 'metal' }); k.cyl(0.035, 0.035, 1.4, GREY, -3.1, 3.2, 0.5, { mat: 'metal' }); const headphones = makeHeadphones(scene, hot, -3.1, 4, 0.5);
-  { const pts = [[0, 0], [0.2, 0], [0.23, 0.04], [0.24, 0.5], [0.225, 0.51], [0.21, 0.48], [0.2, 0.06], [0, 0.05]].map(([a, b]) => new THREE.Vector2(a, b)); k.add(new THREE.LatheGeometry(pts, 40), '#f4d3e2', { p: [3.35, 3.18, 0.75] }); k.cyl(0.2, 0.2, 0.01, '#fffaf4', 3.35, 3.58, 0.75, { mat: 'gloss' }); k.torus(0.13, 0.032, '#f4d3e2', 3.62, 3.44, 0.75, { s: [0.9, 1.15, 1] }); }
-  [['#fffaf4', 1.5], ['#d2f0e4', 1.4], ['#f8bad6', 1.45]].forEach(([c, w], i) => { k.box(w, 0.15, 1.05, c, -4.85, 3.18 + i * 0.16, -0.1, { r: [0, 0.14 * (i - 1) + 0.1, 0], round: 0.015 }); k.box(w - 0.04, 0.11, 1.06, '#fce3f0', -4.83, 3.2 + i * 0.16, -0.09, { r: [0, 0.14 * (i - 1) + 0.1, 0], round: 0, s: [0.98, 1, 0.98] }); });
-
   // light panels on the wall
-  [[0, 0], [1, 0], [2, 0], [0.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, -1], [3, 0]].forEach(([a, b], i) => { const x = -4.15 + a * 0.98, y = 9.05 + b * 0.85, c = PASTEL[(i * 3) % 4]; k.cyl(0.52, 0.52, 0.09, c, x, y - 0.045, -3, { r: [Math.PI / 2, 0, 0], seg: 6, mat: 'soft' }); k.cyl(0.55, 0.55, 0.07, '#fce0ee', x, y - 0.035, -3.03, { r: [Math.PI / 2, 0, 0], seg: 6 }); });
+  [[0, 0], [1, 0], [2, 0], [0.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, -1], [3, 0]].forEach(([a, b]) => { const x = -4.15 + a * 0.98, y = 9.05 + b * 0.85; k.cyl(0.55, 0.55, 0.07, '#fce0ee', x, y - 0.035, -3.03, { r: [Math.PI / 2, 0, 0], seg: 6 }); });
   // shelf with a model of every project
   fine.value = 0.45; const models = plots.filter((p) => !['cv', 'contact'].includes(p.id)).slice(0, 5), gap = 1.78, w = Math.max(5, models.length * gap + 0.3), sx = 4.25; k.box(w, 0.12, 1.7, BLACK, sx, 8.35, -2.3, { mat: 'gloss' }); k.box(w - 0.2, 0.03, 0.03, '#ffc6e0', sx, 8.32, -1.5, { mat: 'lamp', round: 0 });
   models.forEach((p, i) => { const b = makeBuilding(p); b.update?.(3); b.group.scale.setScalar(0.143); b.group.position.set(sx + (i - (models.length - 1) / 2) * gap, 8.47, -2.2); b.group.rotation.y = -0.14; scene.add(hot(b.group, p.id)); }); fine.value = 1;
@@ -189,13 +186,11 @@ export function makeRoom(screenTexture, plots) {
   const ch = new Kit(); ch.box(2.3, 0.34, 2.2, '#fffaf4', 0, 2, 0, { round: 0.16 }); ch.box(0.36, 0.42, 2, '#d2f0e4', 1.05, 2, 0, { round: 0.16 }); ch.box(0.36, 0.42, 2, '#d2f0e4', -1.05, 2, 0, { round: 0.16 }); ch.box(1.9, 3.1, 0.34, '#fffaf4', 0, 2.5, 1.1, { round: 0.17, r: [0.12, 0, 0] }); for (const s of [-1, 1]) { ch.box(0.36, 2.2, 0.5, '#fffaf4', s * 0.92, 2.5, 1.02, { round: 0.16, r: [0.12, 0, 0] }); ch.box(0.24, 0.12, 1.1, BLACK, s * 1.35, 3.15, 0.1, { round: 0.06 }); ch.cyl(0.06, 0.06, 0.95, GREY, s * 1.35, 2.2, 0.2, { mat: 'metal' }); } ch.box(1.1, 0.5, 0.26, '#ffb0d4', 0, 4.85, 1.3, { round: 0.13, r: [0.12, 0, 0] }); ch.cyl(0.1, 0.13, 1.5, GREY, 0, 0.5, 0, { mat: 'metal' });
   for (let i = 0; i < 5; i++) { const a = i * 1.257; ch.tube([[0, 0.55, 0], [Math.cos(a) * 0.6, 0.48, Math.sin(a) * 0.6], [Math.cos(a) * 1.25, 0.3, Math.sin(a) * 1.25]], 0.1, GREY, { mat: 'metal', end: 0.06 }); ch.ball(0.15, BLACK, Math.cos(a) * 1.25, 0.15, Math.sin(a) * 1.25); } const chair = ch.build(); chair.position.set(6.9, 0, 3.4); chair.rotation.y = 0.85; scene.add(hot(chair, 'desk')); let seated = 0;
 
-  // plant in the corner by the window
-  k.cyl(0.85, 0.62, 1.7, '#fce0ee', -7.6, 0, -1.4, { seg: 48 }); k.cyl(0.78, 0.78, 0.05, '#fffaf4', -7.6, 1.6, -1.4, { mat: 'matte' }); for (let i = 0; i < 15; i++) { const a = i * 2.4, h = 2.7 + (i % 5) * 0.62, c = Math.cos(a), s = Math.sin(a) * 0.7, R = 0.9 + (i % 3) * 0.35; k.tube([[-7.6, 1.6, -1.4], [-7.6 + c * 0.3, h * 0.8, -1.4 + s * 0.3], [-7.6 + c * R, h, -1.4 + s * R]], 0.035, '#cbbdf2', { seg: 12, end: 0.02 }); const g = new THREE.PlaneGeometry(1.05, 0.66, 8, 4), P = g.attributes.position; for (let j = 0; j < P.count; j++) { const x = P.getX(j) / 1.05 + 0.5, y = P.getY(j) / 0.33; P.setXYZ(j, x * 1.05, y * 0.36 * Math.sin(Math.PI * Math.min(1, x * 0.93 + 0.05)) ** 0.75, Math.abs(y) * 0.07 - x * x * 0.32); } g.rotateX(-Math.PI / 2); g.computeVertexNormals(); k.add(g, i % 2 ? '#b4c0ff' : '#b4c0ff', { p: [-7.6 + c * R, h, -1.4 + s * R], r: [0, -Math.atan2(s, c), 0.15], mat: 'leaf' }); }
   const more = furnish(scene, k, hot);
   scene.add(k.build());
 
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(S.w, S.h), new THREE.MeshBasicMaterial({ map: screenTexture })); glass.position.copy(S.at); scene.add(hot(glass, 'enter')); const desktop = makeDesktop(scene, hot, glass, S); more.spots.desk = { stand: [1.5, 7.5], from: new THREE.Vector3(0, 6.05, 5.7), to: new THREE.Vector3(0, 4.72, -0.9) };
-  { const g = plush('#c9b4ff', '#ffd6ee', 'dragon'); g.position.set(4.95, 6.31, -0.75); g.rotation.y = -0.35; g.scale.setScalar(0.95); scene.add(hot(g, 'enter')); }
+  const things = makeThings(scene, hot);
 
   // light
   const hemi = new THREE.HemisphereLight('#ffffff', '#efe9f2', 2.1), beam = wash(scene, '#fff0c4', 11, 15, [-5.4, 0.04, 6], 0, 0, -Math.PI / 2), bulbs = []; washes.pop(); scene.add(hemi); beam.rotation.z = 0.28;
@@ -208,5 +203,5 @@ export function makeRoom(screenTexture, plots) {
 
   // she rolls the chair to the desk when she sits down
   const roll = (dt, on) => { seated += ((on ? 1 : 0) - seated) * Math.min(1, dt * 3.5); chair.position.set(6.9 * (1 - seated), 0, 3.4 + seated * 2.1); chair.rotation.y = 0.85 * (1 - seated); };
-  return { headphones, album, novel: more.novel, keyboard, desktop, roll, light, scene, hits, glass, tray: more.tray, game: more.game, slots: more.slots, spots: more.spots, hot, vanity: more.vanity, update(t, quiet, music) { fans.forEach((g, i) => { g.rotateZ(0.16 + i * 0.01); }); more.tick(t, quiet, music); glow.intensity = 9 + Math.sin(t * 0.8) * 1.5; } };
+  return { things, headphones, album, novel: more.novel, keyboard, desktop, roll, light, scene, hits, glass, tray: more.tray, game: more.game, slots: more.slots, spots: more.spots, hot, vanity: more.vanity, update(t, quiet, music) { fans.forEach((g, i) => { g.rotateZ((0.16 + i * 0.01) * (things.turbo ? 3.3 : 1)); }); more.tick(t, quiet, music); glow.color.set(things.lamp[0]); glow.intensity = (9 + Math.sin(t * 0.8) * 1.5) * things.lamp[1]; } };
 }

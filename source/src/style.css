@@ -21,7 +21,7 @@ nav { display: flex; gap: 8px; margin-left: auto; transition: translate .35s; }
 .pill { min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: rgb(var(--glass) / .62); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: background .15s, color .15s; }
 .pill:hover { background: rgb(var(--hover) / .92); color: var(--ice); }
 .icon { width: 44px; padding: 0; flex: none; } .icon svg { width: 22px; } .icon[aria-pressed=true] { background: var(--ice); color: var(--ground); } #sound[aria-pressed=false] .on { opacity: .25; }
-#leave, #reset, #night { display: none; } [data-mode=fly] :is(#leave, #reset, #night), [data-mode=visit] :is(#leave, #reset, #night) { display: inline-flex; } [data-spot] #leave { display: inline-flex; } [data-mode=in] #hud, [data-mode=out] #hud { opacity: 0; pointer-events: none; }
+#leave, #reset, #night { display: none; } [data-mode=fly] :is(#leave, #reset, #night), [data-mode=visit] :is(#leave, #reset, #night) { display: inline-flex; } :is([data-spot], [data-held]) #leave { display: inline-flex; } [data-mode=in] #hud, [data-mode=out] #hud { opacity: 0; pointer-events: none; }
 .reading #hud nav { translate: calc(-8px - min(480px, 44vw)) 0; }
 
 /* the edge of the monitor stays around the picture */
