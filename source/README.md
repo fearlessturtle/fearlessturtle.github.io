@@ -42,6 +42,7 @@ After a change, run `npm run build`, copy everything inside `dist/` over the fil
 | Click the chair or the keyboard | Sit down at the computer. The line button of the game window puts it away, and behind it is a notepad you can type in |
 | Click the telescope | Look at the sky. Drag to turn, scroll to zoom |
 | Click the bookcase | Takes out Wuthering Heights to read. Arrows turn the pages, the ribbon goes to chapter IX |
+| Click the headphones on the desk | Puts them on and plays the song set in `src/content.js`, in YouTube's player |
 | Click the polaroids on the wall | Go closer, then click one to hold it. Your own pictures go in `public/photos/`, their names in `src/content.js` |
 | `cash_out()` on the slot machine | Moves the money into the wallet. Click the wallet to put 50 back |
 | E near an island | Land and hop off. E again gets back on |

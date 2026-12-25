@@ -6,6 +6,7 @@ import { makeArcade } from './arcade.js';
 import { makeSlots } from './slots.js';
 import { makeKeyboard, makeDesktop } from './computer.js';
 import { makeAlbum } from './album.js';
+import { makeHeadphones } from './headphones.js';
 import { makeNovel } from './novel.js';
 
 export const SCREEN = { w: 5.6, h: 3.15, at: new THREE.Vector3(0, 5.35, -0.9) };
@@ -171,9 +172,9 @@ export function makeRoom(screenTexture, plots) {
 
   // speakers, headphones, cup, books, tablet
   for (const x of [-3.55, 3.45]) { k.box(0.78, 1.35, 0.8, '#fffaf4', x, 3.18, -1.35, { round: 0.06 }); k.torus(0.25, 0.022, '#ffb0d8', x, 3.56, -0.94, { mat: 'lamp' }); k.add(new THREE.SphereGeometry(0.23, 24, 10, 0, 6.3, 0, 1.1), '#cbbdf2', { p: [x, 3.56, -1.14], r: [Math.PI / 2, 0, 0] }); k.cyl(0.1, 0.1, 0.05, '#f6cde0', x, 4.17, -0.96, { r: [Math.PI / 2, 0, 0], mat: 'metal' }); }
-  k.cyl(0.42, 0.45, 0.05, BLACK, -4.65, 3.18, 0.1, { mat: 'metal' }); k.cyl(0.035, 0.035, 1.4, GREY, -4.65, 3.2, 0.1, { mat: 'metal' }); k.torus(0.42, 0.05, '#fce0ee', -4.65, 4.28, 0.1, { arc: Math.PI }); k.torus(0.42, 0.028, '#d2f0e4', -4.65, 4.34, 0.1, { arc: Math.PI }); for (const s of [-1, 1]) { k.cyl(0.26, 0.26, 0.15, '#fce0ee', -4.65 + s * 0.45, 4, 0.1, { r: [0, 0, Math.PI / 2], s: [1.2, 1, 1] }); k.torus(0.2, 0.075, '#fffaf4', -4.65 + s * 0.34, 4.075, 0.1, { r: [0, Math.PI / 2, 0], s: [1, 1.2, 1] }); k.torus(0.17, 0.014, '#ffb0d8', -4.65 + s * 0.535, 4.075, 0.1, { r: [0, Math.PI / 2, 0], s: [1, 1.2, 1], mat: 'lamp' }); }
+  k.cyl(0.42, 0.45, 0.05, BLACK, -3.1, 3.18, 0.5, { mat: 'metal' }); k.cyl(0.035, 0.035, 1.4, GREY, -3.1, 3.2, 0.5, { mat: 'metal' }); const headphones = makeHeadphones(scene, hot, -3.1, 4, 0.5);
   { const pts = [[0, 0], [0.2, 0], [0.23, 0.04], [0.24, 0.5], [0.225, 0.51], [0.21, 0.48], [0.2, 0.06], [0, 0.05]].map(([a, b]) => new THREE.Vector2(a, b)); k.add(new THREE.LatheGeometry(pts, 40), '#f4d3e2', { p: [3.35, 3.18, 0.75] }); k.cyl(0.2, 0.2, 0.01, '#fffaf4', 3.35, 3.58, 0.75, { mat: 'gloss' }); k.torus(0.13, 0.032, '#f4d3e2', 3.62, 3.44, 0.75, { s: [0.9, 1.15, 1] }); }
-  [['#fffaf4', 1.5], ['#d2f0e4', 1.4], ['#f8bad6', 1.45]].forEach(([c, w], i) => { k.box(w, 0.15, 1.05, c, -3.3, 3.18 + i * 0.16, 0.65, { r: [0, 0.14 * (i - 1) + 0.1, 0], round: 0.015 }); k.box(w - 0.04, 0.11, 1.06, '#fce3f0', -3.28, 3.2 + i * 0.16, 0.66, { r: [0, 0.14 * (i - 1) + 0.1, 0], round: 0, s: [0.98, 1, 0.98] }); });
+  [['#fffaf4', 1.5], ['#d2f0e4', 1.4], ['#f8bad6', 1.45]].forEach(([c, w], i) => { k.box(w, 0.15, 1.05, c, -4.85, 3.18 + i * 0.16, -0.1, { r: [0, 0.14 * (i - 1) + 0.1, 0], round: 0.015 }); k.box(w - 0.04, 0.11, 1.06, '#fce3f0', -4.83, 3.2 + i * 0.16, -0.09, { r: [0, 0.14 * (i - 1) + 0.1, 0], round: 0, s: [0.98, 1, 0.98] }); });
 
   // light panels on the wall
   [[0, 0], [1, 0], [2, 0], [0.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, -1], [3, 0]].forEach(([a, b], i) => { const x = -4.15 + a * 0.98, y = 9.05 + b * 0.85, c = PASTEL[(i * 3) % 4]; k.cyl(0.52, 0.52, 0.09, c, x, y - 0.045, -3, { r: [Math.PI / 2, 0, 0], seg: 6, mat: 'soft' }); k.cyl(0.55, 0.55, 0.07, '#fce0ee', x, y - 0.035, -3.03, { r: [Math.PI / 2, 0, 0], seg: 6 }); });
@@ -181,7 +182,6 @@ export function makeRoom(screenTexture, plots) {
   fine.value = 0.45; const models = plots.filter((p) => !['cv', 'contact'].includes(p.id)).slice(0, 5), gap = 1.78, w = Math.max(5, models.length * gap + 0.3), sx = 4.25; k.box(w, 0.12, 1.7, BLACK, sx, 8.35, -2.3, { mat: 'gloss' }); k.box(w - 0.2, 0.03, 0.03, '#ffc6e0', sx, 8.32, -1.5, { mat: 'lamp', round: 0 });
   models.forEach((p, i) => { const b = makeBuilding(p); b.update?.(3); b.group.scale.setScalar(0.143); b.group.position.set(sx + (i - (models.length - 1) / 2) * gap, 8.47, -2.2); b.group.rotation.y = -0.14; scene.add(hot(b.group, p.id)); }); fine.value = 1;
 
-  for (const e of [-1, 1]) { k.add(new THREE.ConeGeometry(0.2, 0.36, 4), '#fff8fb', { p: [-4.65 + e * 0.27, 4.86, 0.1], r: [0, 0.785, -e * 0.35], s: [1, 1, 0.5] }); k.add(new THREE.ConeGeometry(0.11, 0.22, 4), '#ffb4d8', { p: [-4.65 + e * 0.27, 4.84, 0.17], r: [0, 0.785, -e * 0.35], s: [1, 1, 0.5], mat: 'lamp' }); }
   // photos on two strings, where the wall is free
   const album = makeAlbum(scene, hot, k);
 
@@ -208,5 +208,5 @@ export function makeRoom(screenTexture, plots) {
 
   // she rolls the chair to the desk when she sits down
   const roll = (dt, on) => { seated += ((on ? 1 : 0) - seated) * Math.min(1, dt * 3.5); chair.position.set(6.9 * (1 - seated), 0, 3.4 + seated * 2.1); chair.rotation.y = 0.85 * (1 - seated); };
-  return { album, novel: more.novel, keyboard, desktop, roll, light, scene, hits, glass, tray: more.tray, game: more.game, slots: more.slots, spots: more.spots, hot, vanity: more.vanity, update(t, quiet, music) { fans.forEach((g, i) => { g.rotateZ(0.16 + i * 0.01); }); more.tick(t, quiet, music); glow.intensity = 9 + Math.sin(t * 0.8) * 1.5; } };
+  return { headphones, album, novel: more.novel, keyboard, desktop, roll, light, scene, hits, glass, tray: more.tray, game: more.game, slots: more.slots, spots: more.spots, hot, vanity: more.vanity, update(t, quiet, music) { fans.forEach((g, i) => { g.rotateZ(0.16 + i * 0.01); }); more.tick(t, quiet, music); glow.intensity = 9 + Math.sin(t * 0.8) * 1.5; } };
 }

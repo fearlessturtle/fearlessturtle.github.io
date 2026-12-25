@@ -41,6 +41,11 @@ There is something rather amusing about loving someone while still feeling like 
 
 Is that too much to ask?`;
 
+// The song in the headphones on the desk. It plays in YouTube's own player.
+//   youtube   the letters after watch?v= in the address of the video
+//   start     the second where it begins
+export const song = { artist: 'sombr', title: 'undressed', youtube: 'CtRn6eqVnvY', start: 124 };
+
 // The polaroids on the wall of the room, up to eight. Put your own pictures in
 // public/photos/ and change the names and the words under them here.
 export const photos = [
