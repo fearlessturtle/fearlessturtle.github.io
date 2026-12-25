@@ -20,8 +20,8 @@ export const NOISE = `
   float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
   float n3(vec3 p){ return texture(uNoise,p/16.).r; }
   float fbm(vec3 p){ return texture(uNoise,p/16.).g; }
-  // the colours that shine in the dark: blue, sea green, cyan and deep blue, around a circle
-  vec3 shine(float h){ h=fract(h)*4.; vec3 a=vec3(.03,.36,1.), b=vec3(.02,1.,.56), c=vec3(.0,.70,1.), d=vec3(.16,.24,1.); return h<1.?mix(a,b,smoothstep(.2,.8,h)):h<2.?mix(b,c,smoothstep(1.2,1.8,h)):h<3.?mix(c,d,smoothstep(2.2,2.8,h)):mix(d,a,smoothstep(3.2,3.8,h)); }`;
+  // the colours that shine in the dark: deep blue, leaf green, violet and sky blue, around a circle
+  vec3 shine(float h){ h=fract(h)*4.; vec3 a=vec3(.04,.26,1.), b=vec3(.06,.85,.34), c=vec3(.40,.16,1.), d=vec3(.06,.46,1.); return h<1.?mix(a,b,smoothstep(.2,.8,h)):h<2.?mix(b,c,smoothstep(1.2,1.8,h)):h<3.?mix(c,d,smoothstep(2.2,2.8,h)):mix(d,a,smoothstep(3.2,3.8,h)); }`;
 
 // Adds fine relief to a material. `height` and `paint` are GLSL that can use the
 // world position p and the world normal wn.
@@ -127,8 +127,8 @@ export class Kit {
 // A black sign with glowing letters.
 export function sign(text, { w = 5, h = 1.1, fg = '#e3f8ff', size = 0.56 } = {}) {
   const k = 160, c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const x = c.getContext('2d');
-  x.fillStyle = '#06121f'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#25c8ff'; x.fillRect(0, c.height - 9, c.width, 9);
-  let px = h * k * size; x.textAlign = 'center'; do { x.font = `600 ${px}px "JetBrains Mono Variable", "Helvetica Neue", sans-serif`; px *= 0.96; } while (x.measureText(text).width > c.width * 0.88);
+  x.fillStyle = '#06121f'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#4f8dff'; x.fillRect(0, c.height - 9, c.width, 9);
+  let px = h * k * size; x.textAlign = 'center'; do { x.font = `600 ${px}px Consolas, "Cascadia Code Variable", "Helvetica Neue", sans-serif`; px *= 0.96; } while (x.measureText(text).width > c.width * 0.88);
   const m = x.measureText('H'); x.fillStyle = fg; x.fillText(text, c.width / 2, c.height / 2 + m.actualBoundingBoxAscent / 2 - 3);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return board(t, w, h, 0.55);
 }

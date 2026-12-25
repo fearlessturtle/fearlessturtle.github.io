@@ -279,7 +279,7 @@ function cv(plot) {
   const group = k.build();
   const c = document.createElement('canvas'); c.width = 620; c.height = 840; const x = c.getContext('2d');
   x.fillStyle = '#fffdf6'; x.fillRect(0, 0, 620, 840); x.fillStyle = '#2f6bff'; x.fillRect(0, 0, 620, 210);
-  x.fillStyle = '#eceffa'; x.font = '700 150px "JetBrains Mono Variable", sans-serif'; x.fillText('CV', 250, 160);
+  x.fillStyle = '#eceffa'; x.font = '700 150px Consolas, "Cascadia Code Variable", sans-serif'; x.fillText('CV', 250, 160);
   x.fillStyle = '#cfe3ff'; x.beginPath(); x.arc(130, 110, 74, 0, 7); x.fill(); x.fillStyle = INK; x.beginPath(); x.arc(130, 96, 26, 0, 7); x.fill(); x.beginPath(); x.arc(130, 168, 46, Math.PI, 0); x.fill();
   for (let i = 0; i < 13; i++) { x.fillStyle = i % 4 ? '#c3c8d6' : INK; x.fillRect(50, 262 + i * 42, i % 4 ? 330 + ((i * 97) % 180) : 200, i % 4 ? 14 : 22); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;

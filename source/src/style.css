@@ -1,9 +1,9 @@
 :root { --ground: #1a0a26; --panel: rgb(30 12 44 / .93); --ink: #fff0f9; --soft: #d9b3d6; --blue: #ffb4d8; --ice: #ffc6e0; --mint: #b4efd4; --sky: #a9dcff; --lilac: #cbb5ff; --butter: #ffeab0; --line: rgb(var(--tint) / .3); color-scheme: dark; --glass: 30 10 42; --hover: 74 24 88; --tint: 255 154 210; --dark: #2a1038; --pale: #ffd0e6; }
 /* inside the computer everything is the colour of the sea */
-body:is([data-mode=fly], [data-mode=visit]) { --ground: #04182c; --panel: rgb(5 28 50 / .93); --ink: #ecfaff; --soft: #a8cfe0; --blue: #7fe0ff; --ice: #a9ecff; --line: rgb(120 220 255 / .3); --glass: 4 28 52; --hover: 10 66 104; --tint: 90 210 255; --dark: #04263e; --pale: #c4f2ff; }
+body:is([data-mode=fly], [data-mode=visit]) { --ground: #070f2c; --panel: rgb(9 18 50 / .93); --ink: #eef3ff; --soft: #b0c0e4; --blue: #94b8ff; --ice: #b8ceff; --line: rgb(130 165 255 / .32); --glass: 8 18 54; --hover: 26 52 120; --tint: 110 150 255; --dark: #0a1840; --pale: #d0dfff; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
-body { margin: 0; overflow: hidden; background: var(--ground); color: var(--ink); font: 16px/1.6 "JetBrains Mono Variable", ui-monospace, monospace; }
+body { margin: 0; overflow: hidden; background: var(--ground); color: var(--ink); font: 16px/1.6 Consolas, "Cascadia Code Variable", ui-monospace, monospace; }
 #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; opacity: 0; transition: opacity 1.2s; }
 .ready #world { opacity: 1; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -35,7 +35,7 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; opac
 .mark::after { content: attr(data-name); position: absolute; left: 50%; bottom: 100%; translate: -50% 0; padding: 6px 12px; border-radius: 9px; background: var(--panel); font-weight: 650; font-size: 15px; white-space: nowrap; opacity: 0; transition: opacity .15s; } .mark:hover::after { opacity: 1; }
 
 #prompt { position: fixed; left: 50%; bottom: 46px; translate: -50% 14px; opacity: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; gap: 14px; min-width: 76px; height: 68px; padding: 0 22px; border-radius: 20px; border: 2px solid #fff; background: var(--blue); color: var(--dark); transition: opacity .2s, translate .2s; } #prompt.on { opacity: 1; translate: -50% 0; pointer-events: auto; } #prompt svg { width: 46px; } #prompt kbd { padding: 8px 12px; border-radius: 9px; background: var(--dark); color: #fff; }
-kbd { font: 650 20px/1 "JetBrains Mono Variable", monospace; }
+kbd { font: 650 20px/1 Consolas, "Cascadia Code Variable", monospace; }
 #help { position: fixed; left: 50%; bottom: 42px; translate: -50% 0; opacity: 0; transition: opacity .8s; pointer-events: none; } [data-mode=fly] #help { opacity: .92; } #help.gone, .reading #help, [data-act=walk] #help, [data-act=hop] #help { opacity: 0 !important; } .keys { display: grid; grid-template-columns: repeat(3, 42px); gap: 6px; } .keys kbd { display: grid; place-items: center; height: 42px; border-radius: 9px; font-size: 16px; background: rgb(var(--glass) / .72); border: 1px solid var(--line); } .touch { display: none; width: 84px; color: #fff; filter: drop-shadow(0 1px 3px rgb(var(--glass) / .8)); }
 #stick { position: fixed; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; background: rgb(var(--glass) / .3); border: 1px solid rgb(var(--tint) / .7); opacity: 0; pointer-events: none; display: grid; place-items: center; } #stick.on { opacity: 1; } #stick i { width: 50px; height: 50px; border-radius: 50%; background: var(--ice); }
 
@@ -85,3 +85,23 @@ kbd { font: 650 20px/1 "JetBrains Mono Variable", monospace; }
 #prompt[data-state=land] { left: auto; right: 112px; bottom: 34px; translate: 0 0; }
 /* sun or moon: the button shows what comes next */
 #night { display: inline-flex; } #night .sun { display: none; } [data-light=night] #night .sun { display: block; } [data-light=night] #night .moon { display: none; } #night[aria-pressed=true] { background: rgb(var(--glass) / .62); color: #ffe9a0; }
+
+/* looking through the telescope */
+#lens { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(circle at 50% 50%, transparent 0 41vmin, rgb(4 6 18 / .75) 43vmin, #05060f 44.5vmin); } #lens.on { opacity: 1; }
+#lens button { position: absolute; right: 24px; bottom: 34px; width: 56px; height: 56px; border-radius: 16px; border: 1px solid #b8ceff; background: #16204a; color: #fff; font-size: 28px; } #lens button:first-child { bottom: 100px; } #lens.on button { pointer-events: auto; } #lens button:hover { background: #2a3a7c; }
+#hud { z-index: 6; }
+/* the book */
+#book { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: rgb(30 24 50 / .5); touch-action: pan-y; } #book[hidden] { display: none; }
+.tome { position: relative; width: 960px; height: 590px; scale: var(--s, 1); flex: none; perspective: 2600px; margin: 24px -400px 0; animation: lift .5s ease-out; } @keyframes lift { from { translate: 0 60vh; } }
+.cover { position: absolute; inset: -12px -14px; border-radius: 12px; background: #6f86d8; box-shadow: 0 26px 60px rgb(10 8 30 / .5), inset 0 0 0 3px #ffe9b4; }
+.tome .page { position: absolute; top: 0; width: 50%; height: 100%; padding: 26px 54px 0; background: #fffaf0; color: #33294d; font: 14px/21px Consolas, "Cascadia Code Variable", monospace; overflow: hidden; cursor: pointer; user-select: text; } .page.l { left: 0; border-radius: 6px 0 0 6px; background-image: linear-gradient(to left, rgb(80 60 90 / .24), transparent 11%); } .page.r { right: 0; border-radius: 0 6px 6px 0; background-image: linear-gradient(to right, rgb(80 60 90 / .24), transparent 11%); }
+.leaf { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; } .leaf[hidden] { display: none; } .leaf .page { backface-visibility: hidden; } .leaf .page.l { left: 50%; transform-origin: 0 50%; left: 0; transform-origin: 100% 50%; transform: none; }
+.leaf { left: 50%; width: 50%; right: auto; transform-origin: 0 50%; } .leaf .page { width: 100%; left: 0 !important; right: auto; } .leaf .page.l { transform-origin: 50% 50%; transform: rotateY(180deg); }
+.line { height: 21px; white-space: pre; } .line.first { padding-left: 22px; } .line.full { white-space: normal; text-align: justify; text-align-last: justify; } .line.head { text-align: center; font-weight: 700; color: #5a70c4; } .page mark { background: #ffc6dc; color: inherit; border-radius: 3px; padding: 2px 0; }
+.no { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; color: #75698f; } .page .big { margin-top: 150px; font-size: 40px; line-height: 1.15; font-weight: 700; text-align: center; color: #5a70c4; } .page .by { margin-top: 26px; font-size: 18px; text-align: center; } .page .by.small { margin-top: 8px; font-size: 15px; color: #75698f; } .page .love { margin-top: 140px; font-size: 33px; line-height: 1.4; font-weight: 700; text-align: center; color: #d6458f; } .page .love + .by { color: #ff8fc4; font-size: 34px; }
+.ribbon { position: absolute; left: 50%; margin-left: 30px; top: -12px; width: 24px; height: 76px; border: 0; background: #ff8fc4; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); } .ribbon:hover { height: 88px; }
+.turn { position: absolute; top: 50%; width: 48px; height: 72px; margin-top: -36px; border: 0; border-radius: 14px; background: none; color: #5a70c4; padding: 8px; } .turn:hover { background: rgb(111 134 216 / .16); } .turn:disabled { opacity: 0; pointer-events: none; } .turn.back { left: 0; } .turn.next { right: 0; }
+.hand { position: absolute; bottom: -46px; width: 74px; height: 120px; background: linear-gradient(#ffdccb 0 62%, #a9e4ff 62% 74%, #33205a 74%); } .hand.l { left: -46px; } .hand.r { right: -46px; }
+.tome.one { translate: calc(-240px * var(--s)) 0; } .tome.one.left { translate: calc(240px * var(--s)) 0; } .tome.one .hand { display: none; } .tome.one .turn.next { right: 0; } .tome.one .turn.back { left: 50%; } .tome.one.left .turn.back { left: 0; } .tome.one.left .turn.next { right: 50%; }
+#typing { position: fixed; left: 50%; top: 40%; width: 2px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; pointer-events: none; font-size: 16px; }
+#panel { z-index: 7; }

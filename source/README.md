@@ -38,7 +38,11 @@ After a change, run `npm run build`, copy everything inside `dist/` over the fil
 |---|---|
 | WASD or arrows | Fly, or walk on an island |
 | Space, X (or the two buttons) | Up (or jump), down |
-| N, or the sun and moon button | Day or night, in the room and in the game |
+| N, or the sun and moon button | Day or night. The room and the game each keep their own |
+| Click the chair or the keyboard | Sit down at the computer. The line button of the game window puts it away, and behind it is a notepad you can type in |
+| Click the telescope | Look at the sky. Drag to turn, scroll to zoom |
+| Click the book by the bed | Read Wuthering Heights. Arrows turn the pages, the ribbon goes to chapter IX |
+| `cash_out()` on the slot machine | Moves the money into the wallet. Click the wallet to put 50 back |
 | E near an island | Land and hop off. E again gets back on |
 | Shift, H | Faster, roll |
 | Fly to a light circle | Land and hop off |
@@ -64,6 +68,8 @@ On a phone, drag anywhere to fly and tap a name to go there. Browsers without We
 | `src/world/buildings.js` | One function per building |
 | `src/world/room.js` | The room and the computer |
 | `src/world/arcade.js`, `src/world/slots.js` | The arcade game and the slot machine |
+| `src/world/computer.js` | The desktop, the notepad (its first text is `FIRST`) and the keyboard |
+| `src/book.js`, `src/world/scope.js`, `src/world/wallet.js` | The book, the telescope and the wallet |
 | `src/world/vanity.js`, `src/world/player.js` | The dressing table with its mirror, and the music player |
 | `src/music.js` | The songs, made by the browser |
 | `src/world/skyworld.js` | Floating islands, waterfalls, clouds, sky |
@@ -74,4 +80,4 @@ On a phone, drag anywhere to fly and tap a name to go there. Browsers without We
 
 `public/neuroscope/` is the 3D laboratory of [NeuroScope](https://github.com/fearlessturtle/neuroscope) with one example recording, made by its own Python code from synthetic data. Pages that need the full Python app say so and link to the code.
 
-Font: JetBrains Mono, under the SIL Open Font License.
+Font: Consolas where it is installed (Windows), otherwise Cascadia Code, under the SIL Open Font License. The book is in the public domain.

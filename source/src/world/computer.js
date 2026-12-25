@@ -1,0 +1,88 @@
+// The computer on the desk: a small desktop with a notepad behind the game, and a keyboard you can press.
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { audio } from '../audio.js';
+
+const W = 1280, H = 720, BAR = 56, TOP = 40, MONO = 'Consolas, "Cascadia Code Variable", monospace', NOTE = { x: 190, y: 60, w: 1010, h: 570 }, ROW = 33, SIZE = 25;
+const FIRST = `// notes.txt
+
+todo:
+  [x] build islands that float
+  [x] teach the dragon to land
+  [x] win 200 at the slot machine
+  [ ] read chapter ix one more time
+  [ ] sleep
+
+"he is more myself than i am"
+
+oh, you found my notes!
+write something here:
+> `;
+
+// ── the keyboard: every key is its own small block ──
+const KEYS = [
+  [0, ['Escape', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal', 'Backquote', 'Backspace'], 'esc 1 2 3 4 5 6 7 8 9 0 - = ? del'],
+  [0.08, ['Tab', 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft', 'BracketRight', 'Backslash'], 'tab q w e r t y u i o p ( ) !'],
+  [0.12, ['CapsLock', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote', 'Enter'], 'caps a s d f g h j k l ; " enter'],
+  [0.18, ['ShiftLeft', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash', 'ShiftRight'], 'shift z x c v b n m , . / shift'],
+];
+export function makeKeyboard() {
+  const list = []; KEYS.forEach(([o, codes, names], r) => { const n = names.split(' '); codes.forEach((code, i) => list.push({ code, name: n[i], x: -1.51 + o + i * 0.215, z: -0.44 + r * 0.215, w: 0.19, c: i === 0 || i === codes.length - 1 ? '#fffaf4' : (i + r) % 9 === 4 ? '#bfecd9' : (i * 2 + r) % 11 === 3 ? '#b9c6ff' : '#f8cadf' })); });
+  for (const [code, name, x, w, c] of [['ControlLeft', 'ctrl', -1.44, 0.33, '#fffaf4'], ['AltLeft', 'alt', -1.05, 0.33, '#fffaf4'], ['Space', '', 0.05, 1.7, '#d2f0e4'], ['AltRight', 'alt', 1.12, 0.33, '#fffaf4'], ['Heart', '♥', 1.5, 0.24, '#ffb0d4']]) list.push({ code, name, x, z: 0.42, w, c });
+  const group = new THREE.Group(), n = list.length, caps = new THREE.InstancedMesh(new RoundedBoxGeometry(1, 0.13, 0.185, 2, 0.035), new THREE.MeshStandardMaterial({ roughness: 0.45 }), n), sheet = document.createElement('canvas'); sheet.width = sheet.height = 1024; caps.castShadow = true; caps.receiveShadow = true;
+  const x = sheet.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; list.forEach((k, i) => { x.font = `700 ${k.name.length > 1 ? (k.name.length > 3 ? 38 : 48) : 78}px ${MONO}`; x.fillText(k.name.length === 1 ? k.name.toUpperCase() : k.name, (i % 8) * 128 + 64, Math.floor(i / 8) * 128 + 66, 118); list[i].t = 0; list[i].down = 0; caps.setColorAt(i, new THREE.Color(k.c)); });
+  const map = new THREE.CanvasTexture(sheet); map.anisotropy = 4; const cell = new Float32Array(n * 2); list.forEach((_, i) => cell.set([i % 8, 7 - Math.floor(i / 8)], i * 2)); const face = new THREE.PlaneGeometry(0.15, 0.15).rotateX(-Math.PI / 2); face.setAttribute('cell', new THREE.InstancedBufferAttribute(cell, 2));
+  const names = new THREE.InstancedMesh(face, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { m: { value: map } }, vertexShader: 'attribute vec2 cell; varying vec2 v; void main(){ v=(uv+cell)/8.; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform sampler2D m; void main(){ float a=texture2D(m,v).a; if(a<.05) discard; gl_FragColor=vec4(.11,.05,.26,a); }' }), n); caps.frustumCulled = names.frustumCulled = false; group.add(caps, names);
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), place = (i) => { const k = list[i], y = 0.195 - k.down * 0.06; caps.setMatrixAt(i, M.compose(p.set(k.x, y, k.z), q, s.set(k.w, 1, 1))); names.setMatrixAt(i, M.compose(p.set(k.x, y + 0.067, k.z), q, one)); }; list.forEach((_, i) => place(i)); caps.computeBoundingSphere();
+  return {
+    group, caps, list, press(i, hold = false) { const k = list[i]; if (!k) return; k.t = hold ? 9 : 0.12; audio.tone('square', k.w > 1 ? 190 : 300 + (i % 7) * 24, 120, 0.035, 0.035); }, find: (code) => list.findIndex((k) => k.code === code), release(i) { if (list[i]) list[i].t = Math.min(list[i].t, 0.04); }, up() { for (const k of list) k.t = Math.min(k.t, 0.04); },
+    step(dt) { let moved = false; list.forEach((k, i) => { k.t = Math.max(0, k.t - dt); const goal = k.t > 0 ? 1 : 0; if (Math.abs(goal - k.down) < 0.01) { if (k.down !== goal) { k.down = goal; place(i); moved = true; } return; } k.down += (goal - k.down) * Math.min(1, dt * 34); place(i); moved = true; }); if (moved) caps.instanceMatrix.needsUpdate = names.instanceMatrix.needsUpdate = true; },
+  };
+}
+
+// ── the screen: a desktop, and in front of it the window with the game ──
+export function makeDesktop(scene, hot, glass, S) {
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; const x = canvas.getContext('2d'), map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(S.w, S.h), new THREE.MeshBasicMaterial({ map, color: new THREE.Color(0.9, 0.9, 0.9) })); back.position.copy(S.at); back.position.z -= 0.009; scene.add(hot(back, 'desktop'));
+  const strip = document.createElement('canvas'); strip.width = W; strip.height = 44; const bar = new THREE.CanvasTexture(strip); bar.colorSpace = THREE.SRGBColorSpace; const barH = (S.w * 44) / W, title = new THREE.Mesh(new THREE.PlaneGeometry(S.w, barH), new THREE.MeshBasicMaterial({ map: bar })); title.position.set(0, S.h / 2 - barH / 2, 0.004); glass.add(hot(title, 'enter'));
+  const less = Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(0.42, barH * 1.25)), { visible: false }); less.position.set(S.w / 2 - 0.36, S.h / 2 - barH / 2, 0.012); glass.add(hot(less, 'minimise'));
+  { const b = strip.getContext('2d'); b.fillStyle = '#e4dcff'; b.fillRect(0, 0, W, 44); b.fillStyle = '#3a2a66'; b.font = `600 22px ${MONO}`; b.fillText('pandora.exe', 18, 30); b.fillStyle = '#ffffff'; b.beginPath(); b.roundRect(W - 116, 5, 68, 34, 8); b.fill(); b.fillStyle = '#3a2a66'; b.fillRect(W - 93, 24, 22, 4); }
+  const area = document.createElement('textarea'); area.id = 'typing'; area.setAttribute('aria-label', 'Notepad'); area.spellcheck = false; area.autocapitalize = 'off'; area.maxLength = 4000; area.value = FIRST; try { const old = localStorage.getItem('notes'); if (old !== null) area.value = old.slice(0, 4000); } catch { /* private window */ } document.body.append(area); area.selectionStart = area.selectionEnd = area.value.length;
+  let gone = 0, goal = 0, open = true, scroll = 0, dirty = true, blink = 0, cols = 60; const cat = [[1, 0, 0, 0, 1], [1, 1, 0, 1, 1], [1, 1, 1, 1, 1], [1, 2, 1, 2, 1], [1, 1, 3, 1, 1], [0, 1, 1, 1, 0]];
+  const save = () => { try { localStorage.setItem('notes', area.value); } catch { /* private window */ } };
+  // break the text into rows of the window; every row knows where it starts in the text
+  function rows() { const out = []; let at = 0; for (const line of area.value.split('\n')) { let from = 0; do { let cut = Math.min(line.length, from + cols); if (cut < line.length) { const sp = line.lastIndexOf(' ', cut); if (sp > from + 8) cut = sp + 1; } out.push({ t: line.slice(from, cut), at: at + from, first: from === 0 }); from = cut; } while (from < line.length); at += line.length + 1; } return out; }
+  const caretRow = (r) => { const c = area.selectionEnd; let n = 0; r.forEach((q, i) => { if (q.at <= c) n = i; }); return n; }, SEEN = Math.floor((NOTE.h - 74) / ROW);
+  function draw() {
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#c9dcff'); g.addColorStop(0.5, '#e3d6ff'); g.addColorStop(1, '#ffe0ea'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.35)'; for (const [a, b, r] of [[980, 170, 120], [1090, 190, 90], [870, 200, 80], [260, 560, 110], [380, 590, 80]]) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }
+    x.textAlign = 'center'; const icon = (a, b, name, art) => { x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.roundRect(a, b, 84, 84, 18); x.fill(); art(a, b); x.fillStyle = '#3a2a66'; x.font = `600 20px ${MONO}`; x.fillText(name, a + 42, b + 110); };
+    icon(50, 66, 'pandora.exe', (a, b) => { x.fillStyle = '#2f55c8'; x.fillRect(a + 14, b + 14, 56, 56); x.fillStyle = '#58cc6c'; x.fillRect(a + 26, b + 36, 32, 8); x.fillStyle = '#4a3a6a'; x.fillRect(a + 32, b + 44, 20, 8); x.fillRect(a + 38, b + 52, 8, 8); }); icon(50, 210, 'notes.txt', (a, b) => { x.fillStyle = '#fff3c4'; x.fillRect(a + 20, b + 12, 44, 60); x.fillStyle = '#b79bff'; for (let i = 0; i < 4; i++) x.fillRect(a + 27, b + 24 + i * 11, i === 3 ? 18 : 30, 4); }); icon(50, 354, 'cat.png', (a, b) => cat.forEach((r, j) => r.forEach((v, i) => { if (v) { x.fillStyle = ['', '#b79bff', '#3a2a66', '#ff8fc4'][v]; x.fillRect(a + 17 + i * 10, b + 13 + j * 10, 10, 10); } })));
+    if (open) {
+      const { x: X, y: Y, w, h } = NOTE; x.fillStyle = 'rgba(60,40,110,.22)'; x.fillRect(X + 8, Y + 10, w, h); x.fillStyle = '#fffdf8'; x.fillRect(X, Y, w, h); x.fillStyle = '#d6efe2'; x.fillRect(X, Y, w, TOP); x.fillStyle = '#2f5a48'; x.textAlign = 'left'; x.font = `600 22px ${MONO}`; x.fillText('notes.txt - Notepad', X + 16, Y + 28); x.textAlign = 'center'; x.font = `600 28px ${MONO}`; x.fillText('×', X + w - 26, Y + 29); x.fillStyle = '#f3efff'; x.fillRect(X, Y + TOP, 62, h - TOP);
+      x.save(); x.beginPath(); x.rect(X, Y + TOP, w, h - TOP); x.clip(); x.font = `${SIZE}px ${MONO}`; const cw = x.measureText('m').width; cols = Math.floor((w - 92) / cw); const r = rows(), here = caretRow(r); if (here < scroll) scroll = here; if (here >= scroll + SEEN) scroll = here - SEEN + 1; scroll = Math.max(0, Math.min(scroll, Math.max(0, r.length - SEEN))); let no = r.slice(0, scroll + 1).filter((q) => q.first).length - (r[scroll]?.first ? 1 : 0);
+      const a = area.selectionStart, b = area.selectionEnd; r.slice(scroll, scroll + SEEN + 1).forEach((q, i) => { const y = Y + TOP + 32 + i * ROW; if (q.first) { no++; x.fillStyle = '#a89cc8'; x.textAlign = 'right'; x.fillText(no, X + 50, y); } x.textAlign = 'left'; if (b > a && b > q.at && a < q.at + q.t.length) { const s0 = Math.max(0, a - q.at), s1 = Math.min(q.t.length, b - q.at); x.fillStyle = '#cfe0ff'; x.fillRect(X + 76 + s0 * cw, y - 23, (s1 - s0) * cw, ROW - 2); }
+        const t = q.t; x.fillStyle = /^\s*\/\//.test(t) ? '#4f9a5c' : /^\s*\[x\]/.test(t) ? '#8a80a8' : /^\s*["“]/.test(t) ? '#c8407f' : /^[a-z ]+:\s*$/i.test(t) ? '#3f62d0' : '#33294d'; x.fillText(t, X + 76, y); if (i + scroll === here && blink < 0.55 && a === b) { x.fillStyle = '#d6458f'; x.fillRect(X + 76 + (area.selectionEnd - q.at) * cw, y - 23, 3, ROW - 4); } }); x.restore();
+    }
+    x.fillStyle = 'rgba(255,255,255,.82)'; x.fillRect(0, H - BAR, W, BAR); x.textAlign = 'left'; x.font = `600 20px ${MONO}`; for (const [a, name, on] of [[16, 'pandora.exe', goal === 0], [212, 'notes.txt', open]]) { x.fillStyle = on ? '#dcd2ff' : '#f1edff'; x.beginPath(); x.roundRect(a, H - BAR + 8, 182, 40, 10); x.fill(); x.fillStyle = '#3a2a66'; x.fillText(name, a + 22, H - BAR + 35); } const d = new Date(); x.textAlign = 'right'; x.fillStyle = '#3a2a66'; x.fillText(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, W - 22, H - BAR + 35); map.needsUpdate = true;
+  }
+  const changed = () => { dirty = true; blink = 0; }; area.addEventListener('input', () => { changed(); save(); }); for (const e of ['keyup', 'select', 'click']) area.addEventListener(e, changed); draw(); document.fonts?.ready.then(() => { dirty = true; });
+  const desk = {
+    area, get minimised() { return goal === 1; }, get noteOpen() { return open; }, minimise() { goal = 1; changed(); }, restore(now) { goal = 0; if (now) gone = 0; changed(); },
+    focus() { if (goal === 1 && open) { area.focus({ preventScroll: true }); changed(); } }, blur() { area.blur(); }, get text() { return area.value; },
+    type(k, shift) { // a key on the keyboard in the room
+      if (goal === 0 || !open) return; const at = area.selectionStart, end = area.selectionEnd; if (k.code === 'Backspace') area.setRangeText('', at === end ? Math.max(0, at - 1) : at, end, 'end'); else { const t = k.code === 'Enter' ? '\n' : k.code === 'Space' ? ' ' : k.code === 'Tab' ? '  ' : k.name.length === 1 ? (shift ? k.name.toUpperCase() : k.name) : ''; if (!t || area.value.length >= 4000) return; area.setRangeText(t, at, end, 'end'); } changed(); save();
+    },
+    click(uv) { // a click on the desktop. It answers with 'game' when the game should come back
+      const a = uv.x * W, b = (1 - uv.y) * H, inside = (X, Y, w, h) => a >= X && a < X + w && b >= Y && b < Y + h;
+      if (inside(16, H - BAR, 182, BAR) || (!(open && inside(NOTE.x, NOTE.y, NOTE.w, NOTE.h)) && inside(30, 50, 130, 135))) return 'game'; if (inside(212, H - BAR, 182, BAR)) { open = !open; changed(); return open ? 'note' : 'desk'; }
+      if (open && inside(NOTE.x, NOTE.y, NOTE.w, NOTE.h)) { if (b < NOTE.y + TOP) { if (a > NOTE.x + NOTE.w - 60) { open = false; changed(); return 'desk'; } return 'note'; } x.font = `${SIZE}px ${MONO}`; const cw = x.measureText('m').width, r = rows(), q = r[Math.min(r.length - 1, scroll + Math.max(0, Math.floor((b - NOTE.y - TOP - 6) / ROW)))], c = q.at + Math.max(0, Math.min(q.t.length, Math.round((a - NOTE.x - 76) / cw))); area.selectionStart = area.selectionEnd = c; changed(); return 'note'; }
+      if (inside(30, 200, 130, 135)) { open = true; changed(); return 'note'; } return 'desk';
+    },
+    scroll(n) { const r = rows().length; const c = area.selectionEnd; scroll = Math.max(0, Math.min(r - SEEN, scroll + n)); dirty = true; void c; },
+    step(dt, trip, using) {
+      gone += (goal - gone) * Math.min(1, dt * 9); if (Math.abs(goal - gone) < 0.004) gone = goal; const e = gone * gone * (3 - 2 * gone); glass.scale.setScalar(Math.max(0.001, 1 - e)); glass.position.set(S.at.x - e * S.w * 0.42, S.at.y - e * S.h * 0.46, S.at.z); glass.visible = e < 0.99; title.visible = trip === 0;
+      if (goal === 0 && gone === 0) return; const was = blink < 0.55; blink = (blink + dt) % 1.1; if (dirty || (using && open && was !== blink < 0.55)) { dirty = false; draw(); }
+    },
+  };
+  return desk;
+}

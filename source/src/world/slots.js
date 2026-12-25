@@ -23,10 +23,10 @@ export function makeSlots(lever) {
     const flash = g.win > 0 && Math.floor(g.t * 8) % 2; x.fillStyle = flash ? '#ffd9ee' : '#e9dcff'; x.fillRect(0, 0, W, H);
     reels.forEach((r, n) => { const X = 18 + n * 132; x.save(); x.beginPath(); x.rect(X, 14, 120, 150); x.clip(); x.fillStyle = '#fffafd'; x.fillRect(X, 14, 120, 150); x.imageSmoothingEnabled = false; const base = Math.floor(r.at), f = r.at - base; for (let i = -1; i < 3; i++) x.drawImage(icons[strips[n][mod(base + i, KINDS.length)]], X + 20, 53 + (f - i) * STEP, 80, 80); const s = x.createLinearGradient(0, 14, 0, 164); s.addColorStop(0, 'rgba(90,60,150,.4)'); s.addColorStop(0.28, 'rgba(90,60,150,0)'); s.addColorStop(0.72, 'rgba(90,60,150,0)'); s.addColorStop(1, 'rgba(90,60,150,.4)'); x.fillStyle = s; x.fillRect(X, 14, 120, 150); x.restore(); });
     x.fillStyle = '#ff8fc4'; for (const [a, s] of [[4, 1], [W - 4, -1]]) { x.beginPath(); x.moveTo(a, 80); x.lineTo(a + 12 * s, 89); x.lineTo(a, 98); x.fill(); }
-    x.font = '700 26px "JetBrains Mono Variable", monospace'; x.fillStyle = '#4a2f86'; x.textAlign = 'left'; x.fillText('$ ' + g.coins, 20, 202); x.textAlign = 'right'; x.fillStyle = '#d6458f'; x.fillText(g.note, W - 20, 202); texture.needsUpdate = true;
+    x.font = '700 26px Consolas, "Cascadia Code Variable", monospace'; x.fillStyle = '#4a2f86'; x.textAlign = 'left'; x.fillText('$ ' + g.coins, 20, 202); x.textAlign = 'right'; x.fillStyle = '#d6458f'; x.fillText(g.note, W - 20, 202); texture.needsUpdate = true;
   }
   function spin() {
-    if (g.spinning) return; if (g.coins < 5) g.coins = 100; g.coins -= 5; g.spinning = true; g.win = 0; g.note = '';
+    if (g.spinning) return; g.note = ''; if (g.coins < 5) { const more = refill?.(50) || 0; g.coins += more || 100; g.note = more ? 'wallet -' + more : 'gift +100'; } g.coins -= 5; g.spinning = true; g.win = 0;
     const lucky = Math.random() < 0.22 ? KINDS[Math.floor(Math.random() * KINDS.length)] : null; // luckier than a real one
     reels.forEach((r, n) => { const stop = lucky ? strips[n].indexOf(lucky) : Math.floor(Math.random() * KINDS.length); r.from = Math.round(r.at) % KINDS.length; r.to = KINDS.length * (4 + n * 2) + stop; r.t = 0; r.len = 1.3 + n * 0.55; });
   }
@@ -34,9 +34,12 @@ export function makeSlots(lever) {
     g.spinning = false; const s = shown(), three = s[0] === s[1] && s[1] === s[2], two = s[0] === s[1] || s[1] === s[2] || s[0] === s[2], win = three ? PAYS[s[0]] : two ? 10 : 0; g.coins += win; g.win = win ? (three ? 3 : 0.9) : 0; g.note = win ? '+' + win : '';
     if (three) { audio.star(); audio.chime(); } else if (two) audio.chime(); else audio.tone('sine', 260, 180, 0.25, 0.1);
   }
-  draw(); document.fonts?.ready.then(draw);
+  let refill = null; draw(); document.fonts?.ready.then(draw);
   return {
     texture, state: g, shown,
+    set refill(f) { refill = f; },
+    // money out of the machine, and back in
+    empty() { if (g.spinning || !g.coins) return 0; const n = g.coins; g.coins = 0; g.note = '-' + n; draw(); return n; }, add(n) { g.coins += n; g.note = '+' + n; draw(); },
     drag(d) { g.held = true; g.pull = Math.max(0, Math.min(1, d)); if (d < 0.5) g.fired = false; if (g.pull > 0.8 && !g.fired) { g.fired = true; spin(); audio.tone('triangle', 180, 90, 0.18, 0.2); } }, // 0 is up, 1 is all the way down
     drop() { if (!g.held) return; g.held = false; if (g.pull > 0.4 && !g.fired) spin(); g.fired = false; },
     press() { if (!g.auto && !g.spinning) g.auto = 1; },

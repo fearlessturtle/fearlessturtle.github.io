@@ -16,7 +16,7 @@ function wingPoints(s) {
   return { shoulder, elbow, wrist, tips: [v(8.3, 0.15, 0.5), v(7.3, 0, -2), v(5.6, -0.05, -3.3), v(3.7, 0, -3.5), v(1.9, 0.05, -2.9), v(0.35, 0.1, -1.7)] };
 }
 function membrane(s) {
-  const { shoulder, elbow, wrist, tips } = wingPoints(s), pos = [], uv = [], col = [], idx = [], c = new THREE.Color(), pal = ['#8cc0ff', '#9cc8ff', '#a4e4fb', '#a9f2ea', '#9ce4f6', '#94ccff', '#8cc0ff'].map((x) => new THREE.Color(x)), p = new THREE.Vector3(), a = new THREE.Vector3();
+  const { shoulder, elbow, wrist, tips } = wingPoints(s), pos = [], uv = [], col = [], idx = [], c = new THREE.Color(), pal = ['#6f9cff', '#7fb0ff', '#a08cff', '#b89cff', '#8ca4ff', '#6fb4ff', '#6f9cff'].map((x) => new THREE.Color(x)), p = new THREE.Vector3(), a = new THREE.Vector3();
   const R = 12, T = 10; const edges = [...tips, shoulder, elbow];
   for (let f = 0; f < edges.length - 1; f++) { const base = pos.length / 3; for (let i = 0; i <= R; i++) for (let j = 0; j <= T; j++) {
     const r = i / R, t = j / T, dip = f < tips.length - 1 ? 0.2 * Math.sin(Math.PI * t) * r : 0; a.copy(edges[f]).lerp(edges[f + 1], t); p.copy(wrist).lerp(a, r * (1 - dip)); p.y += Math.sin(Math.PI * t) * r * 0.16 + Math.sin(Math.PI * r) * 0.12;
@@ -45,7 +45,7 @@ export function makeDragon() {
     z -= L * 0.86;
   }
   // saddle
-  k.ball(0.5, '#1f9fd8', 0, 0.62, 0.62, { s: [0.92, 0.36, 1.25], mat: 'gloss', seg: 26 }); k.torus(0.44, 0.03, '#7fecff', 0, 0.7, 0.62, { r: [Math.PI / 2, 0, 0], s: [0.95, 1.3, 1], mat: 'glow', seg: 40 });
+  k.ball(0.5, '#4a5fe0', 0, 0.62, 0.62, { s: [0.92, 0.36, 1.25], mat: 'gloss', seg: 26 }); k.torus(0.44, 0.03, '#9fb0ff', 0, 0.7, 0.62, { r: [Math.PI / 2, 0, 0], s: [0.95, 1.3, 1], mat: 'glow', seg: 40 });
   // tail blade
   k.add(new THREE.OctahedronGeometry(0.42, 0), '#3d62d8', { p: [0, spineY(-9), -9.3], s: [1.15, 0.08, 1.7], mat: 'glow' });
   // head
@@ -75,7 +75,7 @@ export function makeDragon() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vW; uniform float uNight,uF;').replace('#include <emissivemap_fragment>', `
       float t=fract(vW.x), r=vW.y, id=floor(vW.x); float lane=abs(fract(t*4.+.5)-.5), w=fwidth(t*4.)*1.1; float on=step(.35,fract(sin(floor(t*4.+.5)*7.+id*3.)*9.)); float ln=(1.-smoothstep(w*.5,w*1.6,lane))*on*smoothstep(.3,.4,r);
       float rw=fwidth(r*7.); float ring=(1.-smoothstep(rw*.5,rw*1.5,abs(fract(r*7.)-.5)))*step(.6,fract(sin(floor(r*7.)*13.+floor(t*4.)*5.+id)*7.)); float run=pow(fract(r*1.3-uF*.12+id*.2),6.);
-      vec3 hue=mix(mix(vec3(.05,.45,1.),vec3(.05,1.,.6),smoothstep(.25,.6,r)),vec3(.05,.75,1.),smoothstep(.6,.95,r)); diffuseColor.rgb=mix(diffuseColor.rgb,hue*.55,uNight*.75); vec3 li=mix(vec3(.45,.65,1.),hue,uNight)*(ln+ring*.7)*(.35+run*2.4); totalEmissiveRadiance+=li*mix(.8,2.4,uNight)+diffuseColor.rgb*mix(.1,.5,uNight); diffuseColor.a=mix(diffuseColor.a,.95,smoothstep(.93,1.,r))*mix(.92,.75,smoothstep(.2,.8,r));`);
+      vec3 hue=mix(mix(vec3(.05,.45,1.),vec3(.08,.62,1.),smoothstep(.25,.6,r)),vec3(.42,.24,1.),smoothstep(.6,.95,r)); diffuseColor.rgb=mix(diffuseColor.rgb,hue*.55,uNight*.75); vec3 li=mix(vec3(.45,.65,1.),hue,uNight)*(ln+ring*.7)*(.35+run*2.4); totalEmissiveRadiance+=li*mix(.8,2.4,uNight)+diffuseColor.rgb*mix(.1,.5,uNight); diffuseColor.a=mix(diffuseColor.a,.95,smoothstep(.93,1.,r))*mix(.92,.75,smoothstep(.2,.8,r));`);
   })); skin.frustumCulled = false; skin.renderOrder = 2; skin.castShadow = true; body.add(skin);
 
   const saddle = new THREE.Object3D(); body.add(saddle);

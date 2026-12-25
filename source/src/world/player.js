@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Kit } from './kit.js';
 
-const W = 240, H = 372, FONT = '"JetBrains Mono Variable", monospace';
+const W = 240, H = 372, FONT = 'Consolas, "Cascadia Code Variable", monospace';
 export function makePlayer() {
   const root = new THREE.Group(), k = new Kit(), canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; const x = canvas.getContext('2d'), texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
   k.box(0.42, 0.65, 0.06, '#bfe8d6', 0, -0.325, 0, { round: 0.028 }); for (const s of [-1, 1]) { // two blocky hands hold it from the sides

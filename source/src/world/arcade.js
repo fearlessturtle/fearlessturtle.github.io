@@ -11,7 +11,7 @@ export function makeArcade() {
   let best = 0; try { best = +localStorage.getItem('arcade') || 0; } catch { /* private window */ }
   const g = { state: 'ready', score: 0, lives: 3, wave: 0, ship: W / 2, goal: null, bugs: [], shots: [], bombs: [], bits: [], ox: 0, oy: 0, dir: 1, cool: 0, hurt: 0, t: 0, tilt: 0 };
   const sprite = (rows, px, py, s, c) => { x.fillStyle = c; rows.forEach((row, b) => [...row].forEach((v, a) => { if (v === '1') x.fillRect(Math.round(px + a * s), Math.round(py + b * s), s, s); })); };
-  const text = (s, px, py, size, c, align = 'left') => { x.font = `700 ${size}px "JetBrains Mono Variable", monospace`; x.textAlign = align; x.fillStyle = c; x.fillText(s, px, py); };
+  const text = (s, px, py, size, c, align = 'left') => { x.font = `700 ${size}px Consolas, "Cascadia Code Variable", monospace`; x.textAlign = align; x.fillStyle = c; x.fillText(s, px, py); };
   const wave = () => { g.bugs = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) g.bugs.push({ x: 24 + c * 36, y: 44 + r * 27, r }); g.ox = 0; g.oy = Math.min(48, g.wave * 9); g.dir = 1; g.shots = []; g.bombs = []; };
   const start = () => { Object.assign(g, { state: 'play', score: 0, lives: 3, wave: 0, ship: W / 2, goal: null, hurt: 0 }); wave(); audio.chime(); };
   const over = () => { g.state = 'over'; g.t = 0; if (g.score > best) { best = g.score; try { localStorage.setItem('arcade', best); } catch { /* private window */ } } };
