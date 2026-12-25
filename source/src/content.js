@@ -12,7 +12,7 @@ export const me = {
   // Your CV. Paste any link (Google Drive, Notion, LinkedIn...), or put a
   // file named cv.pdf in the public/ folder and write './cv.pdf' here.
   // While this is empty, the CV building says that the CV is coming soon.
-  cvUrl: '',
+  cvUrl: './cv.pdf',
 
   // Leave a value empty to hide it.
   links: [
