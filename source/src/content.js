@@ -84,6 +84,7 @@ export const projects = [
   },
   {
     id: 'sports-manager',
+    app: './sports-manager/index.html',
     title: 'Sports Manager',
     kind: 'Team project',
     building: 'stadium',
