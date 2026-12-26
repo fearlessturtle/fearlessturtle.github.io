@@ -7,7 +7,7 @@ import { VOLUMES } from '../book.js';
 
 const FONT = 'Consolas, "Cascadia Code Variable", monospace', H = Math.PI / 2, HAND = 2.4;
 const smooth = (x) => x * x * (3 - 2 * x), rand = (a, b) => a + Math.random() * (b - a), pickOne = (a) => a[Math.floor(Math.random() * a.length)];
-const PINKS = ['#ff8fc4', '#ffb4d8', '#c6a6ff'], PASTEL = ['#ffb4d8', '#c6b6ff', '#a9dcff', '#b4efd4', '#ffe0a8'];
+const PINKS = ['#ff8fc4', '#ffb4d8', '#c6a6ff'], PASTEL = ['#ff3d9a', '#c65cff', '#ff7ac4', '#ff9ad8', '#ffc2e6'];
 const NOVELS = [['frankenstein', '#fffaf4', ['Frankenstein']], ['pride', '#d2f0e4', ['Pride and', 'Prejudice']], ['eyre', '#f8bad6', ['Jane Eyre']]].map(([id, c, title]) => ({ ...VOLUMES[id], id, c, title }));
 const wrap = (x, text, w) => { const out = ['']; for (const word of text.split(' ')) { const t = (out[out.length - 1] + ' ' + word).trim(); if (x.measureText(t).width > w) out.push(word); else out[out.length - 1] = t; } return out; };
 
