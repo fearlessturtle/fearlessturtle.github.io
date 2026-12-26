@@ -103,6 +103,7 @@ export const projects = [
   },
   {
     id: 'exam-scheduler',
+    app: './exam-scheduler/index.html',
     title: 'Exam Scheduler',
     kind: 'Team project',
     building: 'clocktower',

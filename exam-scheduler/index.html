@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exam Scheduler</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><h1>📅 Exam Scheduling System</h1><a href="https://github.com/haxala1r/se302" target="_blank" rel="noopener">See the code</a>
+<button type="button" id="help" aria-label="Help">❓</button><button type="button" id="theme" aria-label="Dark mode">🌙</button></header>
+<nav id="side" aria-label="Pages"></nav>
+<main id="page"></main>
+<footer><span id="light">🟢</span> <span id="loaded" role="status">Ready - No data loaded</span><b>ExamFlow v2.0</b></footer>
+<dialog id="box"></dialog>
+<!-- engine.js is the Java code of the desktop app (import, schedule generator, constraint checks),
+     compiled for the browser with TeaVM. app.js draws the screens of its JavaFX views. -->
+<script type="module" src="app.js"></script>
+</body>
+</html>
