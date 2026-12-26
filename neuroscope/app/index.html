@@ -90,7 +90,7 @@ $('#root').addEventListener('pointerdown', (e) => { if (e.target.closest('[data-
 const INNER = 'https://stlite.invalid', inner = (url) => { const u = new URL(url), at = u.pathname.indexOf('/media/'); return app._kernel.sendHttpRequest({ method: 'GET', path: u.pathname.slice(at) + u.search, headers: {}, body: '' }).then((r) => { const h = new Headers(r.headers), headers = {}; h.forEach((v, k) => { headers[k] = v; }); return new Response(r.body, { status: r.statusCode, headers }); }); };
 const get = window.fetch.bind(window); window.fetch = (what, ...more) => { const url = String(what?.url ?? what); return url.startsWith(INNER) && url.includes('/media/') ? inner(url) : get(what, ...more); };
 const press = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {
-  if (!this.href.startsWith(INNER)) return press.call(this);
+  if (!this.href.startsWith(INNER) || !this.href.includes('/media/')) return press.call(this);
   const name = this.download; inner(this.href).then(async (r) => { const a = document.createElement('a'), said = /filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(r.headers.get('content-disposition') ?? ''); a.href = URL.createObjectURL(await r.blob()); a.download = name || (said ? decodeURIComponent(said[1]) : 'neuroscope'); press.call(a); setTimeout(() => URL.revokeObjectURL(a.href), 20000); });
 };
 const fail = (text) => { $('#step').textContent = 'NeuroScope could not start'; $('#wait p').innerHTML = 'This browser may be too old, or the connection stopped. Reload to try again, or <a target="_blank" rel="noopener" href="https://github.com/fearlessturtle/NeuroScope#quick-start">run it on your computer</a>.'; console.error(text); };
