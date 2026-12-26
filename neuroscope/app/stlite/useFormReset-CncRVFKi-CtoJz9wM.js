@@ -1,0 +1,2 @@
+import{r as e}from"./rolldown-runtime-C_36Fl_j.js";import{Ws as t,mn as n}from"./index-6dTK2cx3-D0vHDM0G.js";var r=e(t(),1);function i(e,t,i){let a=n(e=>{i&&!e.defaultPrevented&&i(t)});(0,r.useEffect)(()=>{let t=e?.current?.form;return t?.addEventListener(`reset`,a),()=>{t?.removeEventListener(`reset`,a)}},[e])}export{i as t};
+//# sourceMappingURL=useFormReset-CncRVFKi-CtoJz9wM.js.map

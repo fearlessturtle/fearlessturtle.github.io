@@ -83,6 +83,6 @@ On a phone, drag anywhere to fly and tap a name to go there. Browsers without We
 | `src/world/layout.js` | Where the islands float |
 | `src/main.js` | Cameras, input, light, collisions |
 
-`public/neuroscope/` is the 3D laboratory of [NeuroScope](https://github.com/fearlessturtle/neuroscope) with one example recording, made by its own Python code from synthetic data. Pages that need the full Python app say so and link to the code.
+`public/neuroscope/` is the 3D laboratory of [NeuroScope](https://github.com/fearlessturtle/neuroscope) with one example recording, made by its own Python code from synthetic data. `public/neuroscope/app/` is the full Python app, unchanged in `neuroscope.zip`. It runs in the browser with [stlite](https://github.com/whitphx/stlite) (Apache 2.0) and [Pyodide](https://pyodide.org) (MPL 2.0); `site_app.py` replaces what a browser cannot do. Its `stlite`, `python` and `wheels` folders are large, so the copy in `source/` leaves them out: take them from `neuroscope/app/` in the same repository.
 
 Font: Consolas where it is installed (Windows), otherwise Cascadia Code, under the SIL Open Font License. The four novels are in the public domain.

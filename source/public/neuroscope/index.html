@@ -8,7 +8,10 @@
 <style>
 html, body { height: 100%; margin: 0; background: #05070d; }
 #note { position: fixed; left: 50%; bottom: 28px; translate: -50% 0; z-index: 99; max-width: min(520px, 88vw); padding: 14px 18px; border: 1px solid rgb(127 182 255 / .5); border-radius: 12px; background: rgb(8 12 24 / .95); color: #eaf0ff; font: 500 15px/1.5 "JetBrains Mono", monospace; }
-#note[hidden] { display: none; } #note a { color: #8fc0ff; }
+#note[hidden], #app[hidden] { display: none; }
+#app { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-rows: 62px 1fr; background: #080d18; } #app iframe { width: 100%; height: 100%; border: 0; }
+#lab { place-self: center start; margin-left: 14px; padding: 9px 16px; border: 1px solid #2f4a7c; border-radius: 10px; background: #14213d; color: #eaf0ff; font: 600 15px/1.3 "JetBrains Mono", monospace; cursor: pointer; } #lab:hover, #lab:focus-visible { background: #1f3462; outline: 2px solid #7fb6ff; }
+@media (max-width: 500px) { #lab { font-size: 13px; padding: 9px 11px; } }
 </style>
 </head>
 <body>
@@ -27,16 +30,26 @@ html, body { height: 100%; margin: 0; background: #05070d; }
   <button id="home" type="button">Reset view</button>
 </div>
 <div id="note" role="status" hidden></div>
-<!-- NeuroScope is a Python app. This page is its own 3D laboratory, with the example
-     recording saved in example.json. This script answers the page the way the app does. -->
+<div id="app" hidden><button id="lab" type="button">Back to 3D</button></div>
+<!-- This is NeuroScope's own 3D laboratory, with the example recording saved in example.json.
+     The places in it, and "Simple view", open the real Python app, which is in app/. -->
 <script>
-const note = document.querySelector('#note'); let hiding, data;
-const say = (html) => { note.innerHTML = html; note.hidden = false; clearTimeout(hiding); hiding = setTimeout(() => { note.hidden = true; }, 7000); };
+const $ = (s) => document.querySelector(s), box = $('#app'); document.documentElement.append(box, $('#note')); /* world.css hides everything else in the body */ let hiding, data, frame, still = false; const held = [];
+const say = (html) => { $('#note').innerHTML = html; $('#note').hidden = false; clearTimeout(hiding); hiding = setTimeout(() => { $('#note').hidden = true; }, 7000); };
+// the 3D laboratory stands still while the app is in front of it
+const frameOf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => still ? held.push(f) : frameOf(f);
+const rest = (on) => { still = on; if (!on) held.splice(0).forEach((f) => frameOf(f)); };
+const send = () => window.postMessage({ type: 'streamlit:render', args: { data, height: innerHeight } }, '*');
+function open(title) {
+  if (!frame) { frame = Object.assign(document.createElement('iframe'), { title: 'NeuroScope', src: 'app/index.html#' + encodeURIComponent(title), allow: 'fullscreen; clipboard-write' }); box.append(frame); } else frame.contentWindow.openPage?.(title);
+  box.hidden = false; rest(true); frame.focus();
+}
+$('#lab').onclick = () => { box.hidden = true; document.querySelectorAll('.veil').forEach((v) => { v.hidden = true; }); rest(false); window.dispatchEvent(new Event('ns-back')); };
 const file = fetch('example.json').then((r) => r.json());
 addEventListener('message', async (e) => {
-  const m = e.data; if (!m?.isStreamlitMessage) return;
-  if (m.type === 'streamlit:componentReady') { data = await file; data.motion = !matchMedia('(prefers-reduced-motion: reduce)').matches; window.postMessage({ type: 'streamlit:render', args: { data, height: innerHeight } }, '*'); }
-  if (m.type === 'streamlit:setComponentValue') { if (m.value === 'no-webgl') say('This browser could not start 3D graphics.'); else if (m.value?.go) say('This page is part of the full NeuroScope app, which runs in Python. <a href="https://github.com/fearlessturtle/NeuroScope#quick-start" target="_blank" rel="noopener">Get it on GitHub</a>'); }
+  const m = e.data; if (!m?.isStreamlitMessage || e.source !== window) return;
+  if (m.type === 'streamlit:componentReady') { data = await file; data.motion = !matchMedia('(prefers-reduced-motion: reduce)').matches; send(); }
+  if (m.type === 'streamlit:setComponentValue') { if (m.value === 'no-webgl') say('This browser could not start 3D graphics.'); else if (m.value?.go) open(m.value.go); }
 });
 </script>
 <script src="vendor/three.bundle.js"></script>

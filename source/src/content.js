@@ -3,9 +3,9 @@
 // ─────────────────────────────────────────────────────────────
 
 export const me = {
-  // The big floating letters you can fly into. Short names look best.
-  shortName: 'MILENA',
-  name: 'Milena Ünal',
+  // The big floating letters you can fly into. Every line is a row. Short rows look best.
+  shortName: ['MILENA', 'LARISSA'],
+  name: 'Milena Larissa Ünal',
   intro:
     'I build software, from neural signal analysis to sports games. Each floating island inside my computer is one of my projects.',
 

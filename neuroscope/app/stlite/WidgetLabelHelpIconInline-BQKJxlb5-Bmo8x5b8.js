@@ -1,0 +1,2 @@
+import{fa as e,oi as t,so as n,yr as r}from"./index-6dTK2cx3-D0vHDM0G.js";import{t as i}from"./styled-components-DuW8YRA--Bjf3oJqa.js";function a({content:a,label:o,ariaLabel:s,placement:c=r.TOP_RIGHT,isLatex:l,markdownProps:u,onMouseEnterDelay:d,containerWidth:f}){return n.jsx(i,{children:n.jsx(t,{content:a,placement:c,isLatex:l,markdownProps:u,onMouseEnterDelay:d,containerWidth:f,ariaLabel:s??e(o)})})}export{a as t};
+//# sourceMappingURL=WidgetLabelHelpIconInline-BQKJxlb5-Bmo8x5b8.js.map

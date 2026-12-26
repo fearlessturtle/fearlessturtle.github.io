@@ -940,6 +940,8 @@
       this.found.add(place.title); sessionStorage.setItem("ns-found", JSON.stringify([...this.found]));
       this.hud.leave(place);
       const go = () => this.send({ go: place.title, id: Date.now() });
+      const was = this.pos.clone(); // back from the page: stand where you were
+      window.addEventListener("ns-back", () => { this.dive = undefined; this.pos.copy(was); }, { once: true });
       if (this.calm) go(); else { this.dive = 0; setTimeout(go, 650); }
     }
 

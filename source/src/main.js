@@ -119,12 +119,14 @@ async function boot() {
 
   // the name, floating in the way
   const font = new FontLoader().parse(capsFont), tints = ['#4f95ff', '#8f7dff', '#4fd884', '#7fbcff'];
-  const glyphs = [...me.shortName.toLocaleUpperCase('tr')].filter((c) => c !== ' ').map((c) => {
-    const g = new THREE.ExtrudeGeometry(font.generateShapes(c, 4.6), { depth: 1.3, bevelEnabled: true, bevelSize: 0.09, bevelThickness: 0.1, bevelSegments: 3, curveSegments: 12 });
-    g.computeBoundingBox(); const w = g.boundingBox.max.x - g.boundingBox.min.x; g.center(); return { g, w };
+  const rows = [me.shortName].flat(), glyphs = rows.flatMap((row, line) => {
+    const list = [...row.toLocaleUpperCase('en')].filter((c) => c !== ' ').map((c) => {
+      const g = new THREE.ExtrudeGeometry(font.generateShapes(c, 4.6 * Math.min(1, 6 / row.length)), { depth: 1.3, bevelEnabled: true, bevelSize: 0.09, bevelThickness: 0.1, bevelSegments: 3, curveSegments: 12 });
+      g.computeBoundingBox(); const w = g.boundingBox.max.x - g.boundingBox.min.x; g.center(); return { g, w };
+    });
+    let gx = -list.reduce((a, b) => a + b.w + 0.7, -0.7) / 2; for (const l of list) { l.x = gx + l.w / 2; l.y = 9.5 + (rows.length - 1 - line) * 6.2; gx += l.w + 0.7; } return list;
   });
-  let gx = -glyphs.reduce((a, b) => a + b.w + 0.7, -0.7) / 2;
-  const letters = glyphs.map(({ g, w }, i) => { const mesh = new Kit().add(g, '#10131c', { mat: 'gloss' }).add(g, tints[i % 4], { mat: 'glow', s: [0.9, 0.93, 1.03] }).build(); gx += w / 2; const home = new THREE.Vector3(gx, 9.5 + Math.sin(i * 1.4) * 0.7, 30 - Math.abs(gx) * 0.1); gx += w / 2 + 0.7; mesh.position.copy(home); scene.add(mesh); return { mesh, home, v: new THREE.Vector3(), r: new THREE.Vector3(), spin: new THREE.Vector3(), i }; });
+  const letters = glyphs.map(({ g, x, y }, i) => { const mesh = new Kit().add(g, '#10131c', { mat: 'gloss' }).add(g, tints[i % 4], { mat: 'glow', s: [0.9, 0.93, 1.03] }).build(); const home = new THREE.Vector3(x, y + Math.sin(i * 1.4) * 0.5, 30 - Math.abs(x) * 0.1); mesh.position.copy(home); scene.add(mesh); return { mesh, home, v: new THREE.Vector3(), r: new THREE.Vector3(), spin: new THREE.Vector3(), i }; });
 
   const rider = (fine.value = 0.8, makeDragon()), S = rider.state; fine.value = 1; scene.add(rider.root);
   const spawn = () => { S.pos.copy(layout.start); S.h = Math.PI; S.v = S.vy = S.turn = S.roll = 0; S.vel.set(0, 0, 0); }; spawn();

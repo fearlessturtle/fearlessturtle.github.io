@@ -1,0 +1,3 @@
+import{D as e,a as t,aE as n,b4 as r}from"./mermaid.core-Ny-dtRtT-BwfO0m-p.js";import{n as i}from"./cynefin-EF2NZ3EQ-DtARj4aR-xKB6f3zi.js";var a={parse:t(async e=>{let t=await i(`info`,e);n.debug(t)},`parse`)},o={version:`12.4.1`},s={parser:a,db:{getVersion:t(()=>o.version,`getVersion`)},renderer:{draw:t((t,i,a)=>{n.debug(`rendering info diagram
+`+t);let o=r(i);e(o,100,400,!0),o.append(`g`).append(`text`).attr(`x`,100).attr(`y`,40).attr(`class`,`version`).attr(`font-size`,32).style(`text-anchor`,`middle`).text(`v${a}`)},`draw`)}};export{s as diagram};
+//# sourceMappingURL=infoDiagram-ATMJ4U3S-B-AyfkLf-DhA_5te2.js.map

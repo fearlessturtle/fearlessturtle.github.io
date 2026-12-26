@@ -1,0 +1,6 @@
+import{Ua as e,Wi as t,co as n,so as r}from"./index-6dTK2cx3-D0vHDM0G.js";import{r as i}from"./styled-components-DuW8YRA--Bjf3oJqa.js";var a=n`
+  50% {
+    color: rgba(0, 0, 0, 0);
+  }
+`,o=t(`span`,{target:`edlqvik0`})(({includeDot:e,shouldBlink:t,theme:n})=>({...e?{"&::before":{opacity:1,content:`"•"`,animation:`none`,color:n.colors.grayTextColor,margin:`0 ${n.spacing.twoXS}`}}:{},...t?{color:n.colors.redTextColor,animationName:`${a}`,animationDuration:`0.5s`,animationIterationCount:5}:{}}),``),s=({dirty:t,value:n,inForm:a,maxLength:s,className:c,type:l=`single`,allowEnterToSubmit:u=!0})=>{let d=[],f=(e,t=!1)=>{d.push(r.jsx(o,{includeDot:d.length>0,shouldBlink:t,children:e},d.length))};if(u){let t=a?`submit form`:`apply`;l===`multiline`?f(`Press ${e()?`⌘`:`Ctrl`}+Enter to ${t}`):l===`single`&&f(`Press Enter to ${t}`)}return s&&(l!==`chat`||t)&&f(`${n.length}/${s}`,t&&n.length>=s),r.jsx(i,{"data-testid":`InputInstructions`,className:c,children:d})};export{s as t};
+//# sourceMappingURL=InputInstructions-DGANbUe9-D4mJ0iTT.js.map

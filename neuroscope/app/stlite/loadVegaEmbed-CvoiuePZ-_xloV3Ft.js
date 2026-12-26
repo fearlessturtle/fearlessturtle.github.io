@@ -1,0 +1,2 @@
+async function e(){let[e,t]=await Promise.all([import(`./embed-DHQPayvE-FRw3Q_a2.js`).then(e=>e.a),import(`./vega-interpreter-CTNUXEb_-qKjK5gFx.js`).then(e=>e.v)]);return{embed:e.default,expressionInterpreter:t.expressionInterpreter}}export{e as t};
+//# sourceMappingURL=loadVegaEmbed-CvoiuePZ-_xloV3Ft.js.map

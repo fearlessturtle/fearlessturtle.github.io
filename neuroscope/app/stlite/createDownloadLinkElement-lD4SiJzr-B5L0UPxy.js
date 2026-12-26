@@ -1,0 +1,2 @@
+import{Nr as e}from"./index-6dTK2cx3-D0vHDM0G.js";var t=({enforceDownloadInNewTab:t,url:n,filename:r})=>{let i=document.createElement(`a`);i.setAttribute(`href`,n),t?i.setAttribute(`target`,`_blank`):i.setAttribute(`target`,`_self`);let a=e.DOWNLOAD_ASSETS_BASE_URL;return a&&n.startsWith(a)&&!window.navigator.userAgent.includes(`Firefox`)||i.setAttribute(`download`,r),i};export{t};
+//# sourceMappingURL=createDownloadLinkElement-lD4SiJzr-B5L0UPxy.js.map

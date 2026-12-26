@@ -40,7 +40,7 @@ function placesBody(go) {
     el('h2', { id: 'panel-title' }, me.name), el('p', {}, me.intro),
     el('div', { class: 'list' }, projects.map((p) => el('article', {},
       el('h3', {}, p.title), el('p', {}, p.summary), el('p', { class: 'tech' }, (p.tech ?? []).join(', ')),
-      el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => go(p.id) }, go.is3D ? 'Fly there' : 'Read more'), (p.links ?? []).map((l) => link(l, 'btn quiet small')))))),
+      el('div', { class: 'row' }, p.app ? el('button', { class: 'btn small', onclick: () => openApp(p.id) }, 'Open') : null, el('button', { class: p.app ? 'btn quiet small' : 'btn small', onclick: () => go(p.id) }, go.is3D ? 'Fly there' : 'Read more'), (p.links ?? []).map((l) => link(l, 'btn quiet small')))))),
     el('h2', {}, 'CV and contact'),
     el('div', { class: 'row' }, me.cvUrl ? link({ label: 'Open my CV', url: me.cvUrl }) : el('button', { class: 'btn', onclick: () => go('cv') }, 'My CV'), myLinks.map((l) => link(l, 'btn quiet'))),
   ];

@@ -1,0 +1,2 @@
+import{Aa as e,Cn as t,so as n,ys as r}from"./index-6dTK2cx3-D0vHDM0G.js";var i=i=>{let a=e=>{let{width:a,elementRef:o}=r();return n.jsx(t,{ref:o,children:n.jsx(i,{...e,width:a})})};return a.displayName=`withCalculatedWidth(${i.displayName||i.name})`,e(a,i)};export{i as t};
+//# sourceMappingURL=withCalculatedWidth-C_rLOXSn-DrbSe2NQ.js.map

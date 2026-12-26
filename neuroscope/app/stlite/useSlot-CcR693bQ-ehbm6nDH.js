@@ -1,0 +1,2 @@
+import{r as e}from"./rolldown-runtime-C_36Fl_j.js";import{N as t,Nt as n,Ws as r}from"./index-6dTK2cx3-D0vHDM0G.js";var i=e(r(),1);function a(e=!0){let[t,r]=(0,i.useState)(e),a=(0,i.useRef)(!1),o=(0,i.useCallback)(e=>{a.current=!0,r(!!e)},[]);return n(()=>{a.current||r(!1)},[]),[o,t]}function o(e=!0){let n=t(),[r,i]=a(e);return{id:i?n:void 0,ref:r}}export{o as t};
+//# sourceMappingURL=useSlot-CcR693bQ-ehbm6nDH.js.map
