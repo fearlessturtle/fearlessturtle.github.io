@@ -49,6 +49,11 @@ def once() -> None:
         return
     shell.in_page = True
     common.Job = Now
+    # the piano stands at the top of the menu, where visitors see it
+    piano = "Neurons at the Piano"
+    shell.PAGES["Overview"][piano] = shell.PAGES["Neural Learning Lab"].pop(
+        piano
+    )
     # Python in a browser has 32-bit indexes, and counts are 64-bit
     repeat = np.repeat
     np.repeat = lambda a, repeats, axis=None: repeat(
