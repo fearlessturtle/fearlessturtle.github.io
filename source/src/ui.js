@@ -81,7 +81,7 @@ export const ui = {
   prompt(what) { const b = $('#prompt'); if (this.asked === what) return; this.asked = what; if (what) { b.dataset.state = what; b.setAttribute('aria-label', what === 'ride' ? 'Get on the dragon' : 'Land and get off'); } b.classList.toggle('on', !!what); b.tabIndex = what ? 0 : -1; },
   // a project that runs inside the site
   app(plot, onEnd) {
-    const box = $('#inside'), frame = el('iframe', { src: plot.app, title: plot.title, allow: 'fullscreen' }); box.prepend(frame); box.hidden = false; setHash('#' + plot.id); frame.onload = () => frame.contentWindow?.focus();
+    const box = $('#inside'), frame = el('iframe', { src: plot.app, title: plot.title, allow: 'fullscreen; autoplay; midi' }); box.prepend(frame); box.hidden = false; setHash('#' + plot.id); frame.onload = () => frame.contentWindow?.focus();
     const end = () => { box.hidden = true; frame.remove(); removeEventListener('keydown', esc, true); onEnd(); }, esc = (e) => { if (e.code === 'Escape') { e.stopPropagation(); end(); } }; addEventListener('keydown', esc, true); $('#inside-close').onclick = end; $('#inside-close').focus();
   },
   flat() { document.body.classList.add('flat'); this.go = (id) => this.show(id); this.show('projects'); },

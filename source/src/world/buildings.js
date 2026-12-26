@@ -240,6 +240,51 @@ function stadium(plot) {
   };
 }
 
+// ── The Conscious Machine: a round stage with an old piano and its player ──
+function stage(plot) {
+  const k = new Kit(), WINE = '#4a2230', DARK = '#1a1220', GOLD = '#c98a4a', LACE = '#f3ead9', BLUE = '#5aa8ff', z = -1.2;
+  k.cyl(5, 5.2, 0.45, DARK, 0, 0, 0, { seg: 48, mat: 'gloss' }); k.torus(5.05, 0.08, GOLD, 0, 0.42, 0, { r: [Math.PI / 2, 0, 0], seg: 64, mat: 'metal' });
+  // the piano: its lower case, the shelf with the keys, and the glass with the works behind it
+  k.box(4.6, 1.9, 1.3, WINE, 0, 0.45, z); k.box(4.8, 0.22, 2.2, WINE, 0, 2.2, z + 0.5); k.box(4.6, 1.7, 1, WINE, 0, 2.4, z - 0.15); k.box(4.9, 0.18, 1.3, DARK, 0, 4.1, z - 0.1);
+  for (const x of [-2.15, 2.15]) { k.cyl(0.13, 0.19, 1.75, WINE, x, 0.45, z + 1.4, { seg: 14 }); k.box(0.3, 0.42, 1.1, WINE, x, 2.4, z + 0.95); }
+  k.box(4, 1.1, 0.06, '#0b1a33', 0, 2.8, z + 0.36, { round: 0 }); k.box(3.2, 1, 0.06, '#0b1a33', 0, 0.85, z + 0.66, { round: 0 });
+  for (let i = 0; i < 24; i++) k.box(0.05, 0.45 + 0.3 * Math.sin(i * 0.26), 0.05, i % 4 ? '#cfe3ff' : BLUE, -1.8 + i * 0.157, 2.9, z + 0.42, { mat: 'glow', round: 0 });
+  k.box(4.1, 0.1, 0.75, '#fdf6e6', 0, 2.42, z + 1.12, { round: 0 });
+  for (let i = 1; i < 28; i++) { k.box(0.015, 0.11, 0.75, INK, -2.05 + i * 0.1464, 2.42, z + 1.12, { round: 0 }); if (![0, 3].includes(i % 7)) k.box(0.085, 0.1, 0.45, INK, -2.05 + i * 0.1464, 2.5, z + 0.97, { round: 0 }); }
+  // a gothic arch with roses
+  for (const s of [-1, 1]) {
+    k.box(0.4, 4.4, 0.4, DARK, s * 3, 0.45, z - 1.1); k.tube([[s * 3, 4.8, z - 1.1], [s * 2.75, 6.1, z - 1.1], [s * 1.7, 7.4, z - 1.1], [0, 8.6, z - 1.1]], 0.19, DARK, { seg: 24 });
+    k.cyl(0.02, 0.3, 1.3, DARK, s * 3.55, 4.7, z - 1.1, { seg: 6 }); k.box(0.42, 4.3, 0.42, DARK, s * 3.55, 0.45, z - 1.1);
+    [[2.95, 5.2], [2.65, 6.3], [1.75, 7.35], [3.2, 3.9], [3.05, 2.6]].forEach(([x, y], i) => { k.ball(0.24, LACE, s * x, y, z - 0.82, { seg: 9 }); k.ball(0.13, i % 2 ? '#ffd9e4' : '#ffffff', s * x, y, z - 0.63, { seg: 8 }); });
+  }
+  k.torus(0.72, 0.09, DARK, 0, 6.7, z - 1.1, { seg: 36 }); k.torus(0.3, 0.06, GOLD, 0, 6.7, z - 1.1, { seg: 24, mat: 'metal' });
+  // candles: on the piano, and on the floor
+  const flames = [];
+  const candle = (x, y, d, h) => { k.cyl(0.09, 0.1, h, '#fff4dc', x, y, d, { seg: 10 }); flames.push([x, y + h + 0.16, d]); };
+  for (const s of [-1, 1]) {
+    k.cyl(0.05, 0.22, 0.6, GOLD, s * 1.75, 4.28, z - 0.1, { mat: 'metal', seg: 12 }); k.box(0.95, 0.06, 0.08, GOLD, s * 1.75, 4.86, z - 0.1, { mat: 'metal' });
+    for (const d of [-0.42, 0, 0.42]) candle(s * 1.75 + d, 4.92, z - 0.1, d ? 0.42 : 0.62);
+    candle(s * 3.7, 0.45, 1.5, 0.7); candle(s * 4.05, 0.45, 1, 0.45); candle(s * 3.35, 0.45, 1.95, 0.35);
+  }
+  const group = k.build();
+  // she sits with her back to us, in lace and a veil
+  const g = new Kit(), y = 0.45, d = 1.35;
+  g.cyl(0.45, 1.35, 1.35, LACE, 0, y, d, { seg: 28 }); g.torus(1.33, 0.09, '#ffffff', 0, y + 0.07, d, { r: [Math.PI / 2, 0, 0], seg: 36 }); g.torus(1.02, 0.06, '#ffffff', 0, y + 0.55, d, { r: [Math.PI / 2, 0, 0], seg: 36 });
+  g.cyl(0.42, 0.34, 1.05, LACE, 0, y + 1.3, d - 0.05, { seg: 20 }); g.cyl(0.2, 0.62, 0.5, '#ffffff', 0, y + 1.95, d - 0.05, { seg: 20 });
+  g.ball(0.4, '#dfe3ea', 0, y + 2.8, d - 0.1); g.cyl(0.38, 0.62, 1.15, '#ffffff', 0, y + 1.95, d + 0.12, { seg: 20, mat: 'glass' }); g.ball(0.45, '#fffaf0', 0, y + 2.88, d - 0.02, { s: [1, 0.95, 1] });
+  for (const s of [-1, 1]) g.tube([[s * 0.42, y + 2.15, d - 0.1], [s * 0.72, y + 1.75, d - 0.55], [s * 0.6, y + 2.18, z + 1.2]], 0.12, '#cdd3de', { end: 0.08, mat: 'metal' });
+  const player = g.build(); group.add(player);
+  const fires = flames.map(([x, h, q]) => { const f = new Kit().ball(0.1, '#ffb45c', 0, 0, 0, { mat: 'lamp', seg: 8, s: [0.75, 1.7, 0.75] }).build({ cast: false }); f.position.set(x, h, q); group.add(f); return f; });
+  // the wheel behind the lower glass
+  const w = new Kit().torus(0.36, 0.07, BLUE, 0, 0, 0, { mat: 'glow', seg: 28 }); for (let i = 0; i < 4; i++) w.box(0.7, 0.05, 0.05, '#cfe3ff', 0, -0.025, 0, { mat: 'glow', round: 0, r: [0, 0, (i * Math.PI) / 4] });
+  const wheel = w.build({ cast: false }); wheel.position.set(0, 1.35, z + 0.74); group.add(wheel);
+  group.add(place(sign(plot.title, { w: 5.2, h: 0.8 }), 0, 0.95, 4.72, 0, -0.18)); group.add(new Kit().box(5.4, 0.98, 0.14, GOLD, 0, 0.46, 4.62, { r: [-0.18, 0, 0], mat: 'metal' }).build());
+  return {
+    group, height: 3.8, colliders: [{ x: 0, z: 0, hx: 4.6, hz: 4.4 }],
+    update(t) { wheel.rotation.z = -t * 0.6; player.rotation.z = Math.sin(t * 0.9) * 0.02; fires.forEach((f, i) => f.scale.setScalar(1 + Math.sin(t * 9 + i * 2.1) * 0.1 + Math.sin(t * 14.3 + i) * 0.06)); },
+  };
+}
+
 // ── The default: a corner shop in the project's colour ────────
 function shop(plot) {
   const k = new Kit(), c = plot.color ?? '#2f6bff', dark = '#' + new THREE.Color(c).multiplyScalar(0.45).getHexString();
@@ -322,5 +367,5 @@ function lighthouse(plot) {
   };
 }
 
-const builders = { lab, grader, clocktower, stadium, shop, cv, lighthouse };
+const builders = { lab, grader, clocktower, stadium, stage, shop, cv, lighthouse };
 export const makeBuilding = (plot) => (builders[plot.building] ?? shop)(plot);

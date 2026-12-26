@@ -201,7 +201,7 @@ function build(screenTexture, plots) {
   // light panels on the wall
   [[0, 0], [1, 0], [2, 0], [0.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, -1], [3, 0]].forEach(([a, b]) => { const x = -4.15 + a * 0.98, y = 9.05 + b * 0.85; k.cyl(0.55, 0.55, 0.07, '#fce0ee', x, y - 0.035, -3.03, { r: [Math.PI / 2, 0, 0], seg: 6 }); });
   // shelf with a model of every project
-  fine.value = 0.45; const models = plots.filter((p) => !['cv', 'contact'].includes(p.id)).slice(0, 5), gap = 1.78, w = Math.max(5, models.length * gap + 0.3), sx = 4.25; k.box(w, 0.12, 1.7, BLACK, sx, 8.35, -2.3, { mat: 'gloss' }); k.box(w - 0.2, 0.03, 0.03, '#ffc6e0', sx, 8.32, -1.5, { mat: 'lamp', round: 0 });
+  fine.value = 0.45; const models = plots.filter((p) => !['cv', 'contact'].includes(p.id)).slice(0, 5), gap = 1.78, w = Math.max(5, models.length * gap + 0.3), sx = 7.07 - w / 2; k.box(w, 0.12, 1.7, BLACK, sx, 8.35, -2.3, { mat: 'gloss' }); k.box(w - 0.2, 0.03, 0.03, '#ffc6e0', sx, 8.32, -1.5, { mat: 'lamp', round: 0 });
   tone.map = null; models.forEach((p, i) => { const b = makeBuilding(p); b.update?.(3); b.group.scale.setScalar(0.143); b.group.position.set(sx + (i - (models.length - 1) / 2) * gap, 8.47, -2.2); b.group.rotation.y = -0.14; scene.add(hot(b.group, p.id)); }); fine.value = 1; tone.map = vivid;
 
   // photos on two strings, where the wall is free

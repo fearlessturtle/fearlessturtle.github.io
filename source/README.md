@@ -19,8 +19,8 @@ On Windows you can also double-click `start.bat`: it opens the ready-made site i
 Everything is in [`src/content.js`](src/content.js).
 
 - **CV link**: paste it into `cvUrl`. Or put `cv.pdf` in `public/` and write `./cv.pdf`.
-- **New project**: copy a block in `projects` and change it. A new floating island with its building appears by itself, and a small model of it on the shelf in the room (the first five). `building` can be `lab`, `grader`, `clocktower`, `stadium` or `shop`. Use `shop` for anything, in any `color`.
-- **A project that runs in the browser**: put it in a folder in `public/` and give the project `app: './folder/index.html'`. It then opens inside the site, as NeuroScope does.
+- **New project**: copy a block in `projects` and change it. A new floating island with its building appears by itself, and a small model of it on the shelf in the room (the first five). `building` can be `lab`, `grader`, `clocktower`, `stadium`, `stage` or `shop`. Use `shop` for anything, in any `color`.
+- **A project that runs in the browser**: put it in a folder in `public/` and give the project `app: './folder/index.html'`. It then opens inside the site, as NeuroScope does. `app` can also be a full address, as for The Conscious Machine.
 - **LinkedIn and email**: fill in `links`. Empty ones stay hidden.
 - **Pictures**: put them in `public/images/` and list them under `images`.
 
