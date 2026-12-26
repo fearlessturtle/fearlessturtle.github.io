@@ -58,7 +58,7 @@ After a change, run `npm run build`, copy everything inside `dist/` over the fil
 | Slot machine | Pull its lever down with the mouse, from anywhere in the room |
 | Click the floor, or W A S D | Walk around the room. Dragging looks around |
 | Click the dressing table | Pick something on the table, then rub it on in the mirror. Each thing only colours its own place, shown by dots. The white pads clean |
-| Click the sofa | Hold the music player. Its buttons change, pause and play the songs |
+| Click the sofa | Hold the music player. Its buttons change, pause and play the songs. The Britney Spears songs play in YouTube's player |
 | Click the bed | Lie down |
 | M, R | Projects, start over |
 | Esc | Back to the room |
@@ -76,7 +76,8 @@ On a phone, drag anywhere to fly and tap a name to go there. Browsers without We
 | `src/world/computer.js` | The desktop, the notepad (its first text is `FIRST`) and the keyboard |
 | `src/book.js`, `src/world/scope.js`, `src/world/wallet.js` | The book, the telescope and the wallet |
 | `src/world/vanity.js`, `src/world/player.js` | The dressing table with its mirror, and the music player |
-| `src/music.js` | The songs, made by the browser |
+| `src/jukebox.js` | The list of songs, from `src/content.js` in YouTube's player and then from `src/music.js` |
+| `src/music.js` | Songs made by the browser |
 | `src/world/skyworld.js` | Floating islands, waterfalls, clouds, sky |
 | `src/world/hero.js` | The girl on the dragon |
 | `src/world/dragon.js` | The dragon and how it flies |

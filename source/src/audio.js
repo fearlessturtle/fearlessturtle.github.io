@@ -1,12 +1,12 @@
 // All sounds are made in the browser. Nothing plays until the visitor turns sound on.
 let ctx, out, engine, engineGain;
-import { makeMusic } from './music.js';
+import { makeJukebox } from './jukebox.js';
 
 let music;
 export const audio = {
   // songs for the sofa. Asking for music turns the sound on.
   get music() { return music; },
-  playMusic() { if (!this.on) this.toggle(); music ??= makeMusic(ctx, out); music.start(); },
+  playMusic() { if (!this.on) this.toggle(); music ??= makeJukebox(ctx, out); music.start(); },
   // the buttons of the music player
   musicKey(k) { if (k === 'play' && music?.playing && this.on) return music.stop(); if (music && k !== 'play') music.skip(k === 'next' ? 1 : -1); this.playMusic(); },
   on: false,
@@ -16,7 +16,7 @@ export const audio = {
       engine = ctx.createOscillator(); engine.type = 'triangle'; engineGain = ctx.createGain(); engineGain.gain.value = 0;
       const low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 340; engine.connect(low).connect(engineGain).connect(out); engine.start();
     }
-    ctx.resume(); this.on = !this.on; out.gain.setTargetAtTime(this.on ? 0.5 : 0, ctx.currentTime, 0.05); if (this.on) this.chime(); return this.on;
+    ctx.resume(); this.on = !this.on; out.gain.setTargetAtTime(this.on ? 0.5 : 0, ctx.currentTime, 0.05); music?.hush(!this.on); if (this.on) this.chime(); return this.on;
   },
   drive(speed) { if (!this.on) return; engine.frequency.setTargetAtTime(46 + Math.abs(speed) * 6, ctx.currentTime, 0.08); engineGain.gain.setTargetAtTime(0.05 + Math.min(0.13, Math.abs(speed) * 0.012), ctx.currentTime, 0.1); },
   tone(type, from, to, len, vol, delay = 0) {

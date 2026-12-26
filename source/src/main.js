@@ -247,7 +247,7 @@ async function boot() {
   const flash = () => { const f = document.querySelector('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); };
   const saddle = new THREE.Vector3(), foot = new THREE.Vector3(), local = (plot, p, out = new THREE.Vector3()) => out.copy(p).sub(plot.centre).applyAxisAngle(UP, -plot.yaw);
   const DOOR = 3.5, PERCH = [-10.5, 4.6, 6.5], ground = (plot, p) => { const l = local(plot, p, foot); return plot.centre.y + (Math.hypot(l.x, l.z - 8.2) < 3.4 ? 0.19 : 0.02); };
-  function openApp(plot) { audio.chime(); keys.clear(); renderer.setAnimationLoop(null); ui.app(plot, () => { last = performance.now(); idle = 10; renderer.setAnimationLoop(loop); canvas.focus(); }); }
+  function openApp(plot) { audio.chime(); audio.music?.hush(true); keys.clear(); renderer.setAnimationLoop(null); ui.app(plot, () => { if (audio.on) audio.music?.hush(false); last = performance.now(); idle = 10; renderer.setAnimationLoop(loop); canvas.focus(); }); }
   function visit(plot) { auto = goal = null; focus = home = plot; setMode('visit'); S.v = S.vy = 0; S.vel.set(0, 0, 0); P.v = 0; keys.clear(); thumb.set(0, 0); audio.chime(); inDoor = true; ui.show(plot.id); }
   // the dragon glides down to the magic circle, and then its rider hops off
   function land(plot, then) { auto = null; home = plot; keys.clear(); setMode('land'); const to = plot.at(0, 1.9, 8.2), far = to.distanceTo(S.pos); leap = { t: 0, len: Math.max(1.1, far / 17), up: Math.max(0, far - 8) * 0.16, from: S.pos.clone(), to, h: S.h + turnTo(S.h, plot.yaw + Math.PI), then }; }

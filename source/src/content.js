@@ -34,6 +34,17 @@ In daylight, I am expected to be reasonable. To answer messages, remember appoin
 //   start     the second where it begins
 export const song = { artist: 'sombr', title: 'undressed', youtube: 'CtRn6eqVnvY', start: 124 };
 
+// The songs of the music player on the sofa and of the speakers on the desk. They play in YouTube's own player,
+// and the songs made by the browser follow them.
+//   file      the name on the screen of the music player
+//   youtube   the letters after watch?v= in the address of the video
+export const songs = [
+  { artist: 'Britney Spears', title: 'Gimme More', file: 'gimme_more.mp4', youtube: 'elueA2rofoo' },
+  { artist: 'Britney Spears', title: 'Criminal', file: 'criminal.mp4', youtube: 's6b33PTbGxk' },
+  { artist: 'Britney Spears', title: 'Oops!... I Did It Again', file: 'oops_i_did_it_again.mp4', youtube: 'CduA0TULnow' },
+  { artist: 'Britney Spears', title: '...Baby One More Time', file: 'baby_one_more_time.mp4', youtube: 'C-u5WLJ9Yk4' },
+];
+
 // The polaroids on the wall of the room, up to eight. Put your own pictures in
 // public/photos/ and change the names and the words under them here.
 export const photos = [

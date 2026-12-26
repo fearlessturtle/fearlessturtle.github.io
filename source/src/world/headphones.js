@@ -15,7 +15,7 @@ export function makeHeadphones(scene, hot, x, y, z) {
   scene.add(hot(group, 'headphones'));
 
   // the player, and a cushion at each side of the view while they are on
-  const card = document.createElement('div'); card.id = 'song'; card.hidden = true;
+  const card = document.createElement('div'); card.id = 'song'; card.className = 'song'; card.hidden = true;
   card.innerHTML = '<i class="cup l"></i><i class="cup r"></i><section aria-label="Now playing"><header><span></span><button class="pill icon" aria-label="Take the headphones off"><svg viewBox="0 0 24 24"><path class="wave" d="M6 6l12 12M18 6L6 18"/></svg></button></header><div></div></section>';
   card.querySelector('span').textContent = `${song.artist} - ${song.title}`; document.body.append(card);
   const slot = card.querySelector('section > div'); let on = false, u = 0;
