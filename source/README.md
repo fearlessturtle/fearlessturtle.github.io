@@ -85,4 +85,6 @@ On a phone, drag anywhere to fly and tap a name to go there. Browsers without We
 
 `public/neuroscope/` is the 3D laboratory of [NeuroScope](https://github.com/fearlessturtle/neuroscope) with one example recording, made by its own Python code from synthetic data. `public/neuroscope/app/` is the full Python app, unchanged in `neuroscope.zip`. It runs in the browser with [stlite](https://github.com/whitphx/stlite) (Apache 2.0) and [Pyodide](https://pyodide.org) (MPL 2.0); `site_app.py` replaces what a browser cannot do. Its `stlite`, `python` and `wheels` folders are large, so the copy in `source/` leaves them out: take them from `neuroscope/app/` in the same repository.
 
+`public/sports-manager/` and `public/exam-scheduler/` are [Sports Manager](https://github.com/fearlessturtle/216project) and [Exam Scheduler](https://github.com/haxala1r/se302) for the browser. Their rules are the original Java code, in `java/`, compiled with [TeaVM](https://teavm.org) (Apache 2.0); the screens are redrawn in HTML from the JavaFX views. After a change in `java/<name>`, run `mvn package` there and copy `target/web/engine.js` to `public/<name>/`.
+
 Font: Consolas where it is installed (Windows), otherwise Cascadia Code, under the SIL Open Font License. The four novels are in the public domain.
