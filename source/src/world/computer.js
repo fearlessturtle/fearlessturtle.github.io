@@ -8,7 +8,7 @@ import { vivid } from './room.js';
 const W = 1280, H = 720, BAR = 56, TOP = 40, MONO = 'Consolas, "Cascadia Code Variable", monospace', NOTE = innerWidth < innerHeight * 0.9 ? { x: 335, y: 60, w: 610, h: 570 } : { x: 190, y: 60, w: 1010, h: 570 }, ROW = 33, SIZE = 25;
 const FIRST = DIARY + '\n\n';
 
-// ── the keyboard: every key is its own small block ──
+// The keyboard: every key is its own small block
 const KEYS = [
   [0, ['Escape', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal', 'Backquote', 'Backspace'], 'esc 1 2 3 4 5 6 7 8 9 0 - = ? del'],
   [0.08, ['Tab', 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft', 'BracketRight', 'Backslash'], 'tab q w e r t y u i o p ( ) !'],
@@ -29,7 +29,7 @@ export function makeKeyboard() {
   };
 }
 
-// ── the screen: a desktop, and in front of it the window with the game ──
+// The screen: a desktop, and in front of it the window with the game
 const PAPERS = [['#c9dcff', '#e3d6ff', '#ffe0ea'], ['#ffc9a8', '#ff9fc4', '#8f7be0'], ['#1c2a6a', '#3f4fb0', '#8f7be0'], ['#c4f5dc', '#a9e2f5', '#b8c4ff'], ['#ffe9a8', '#ffc4d8', '#ffd9f0']]; // wallpapers
 
 export function makeDesktop(scene, hot, glass, S) {

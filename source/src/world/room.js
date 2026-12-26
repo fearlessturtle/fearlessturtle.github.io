@@ -97,19 +97,15 @@ function furnish(scene, k, hot) {
     else { let z = z0 + 0.05; const end = z0 + w * (0.62 + r() * 0.36); while (z < end - 0.3) { if (i === 2 && j === 1 && z > NOVEL.z - 0.5 && z < NOVEL.z + 0.2) { z = NOVEL.z + 0.22; continue; } const t = 0.12 + r() * 0.2, h = 1 + r() * 0.55; k.box(1.05 + r() * 0.25, h, t, spines[Math.floor(r() * 8)], R - 1.05, y, z + t / 2, { round: 0.012 }); z += t + 0.012; } }
   }
   const novel = makeNovel(NOVEL); scene.add(hot(novel.group, 'book')); { const e = new THREE.Mesh(new THREE.BoxGeometry(2, 10, sw)); e.position.set(R - 1, 5, sz); e.updateMatrixWorld(); hot(e, 'book'); }
-  // fairy lights along the walls
   const bulbs = (a, b, n, sag) => { const pts = Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.abs(Math.sin(u * Math.PI * 4)) * -sag - sag, a[2] + (b[2] - a[2]) * u]; }); k.tube(pts, 0.018, '#ffe3f1', { seg: n * 2, sides: 4 }); pts.forEach(([x, y, z], i) => k.ball(0.085, ['#ffefc4', '#b8e2ff', '#ddc6ff'][i % 3], x, y - 0.09, z, { mat: 'lamp', seg: 8 })); };
   bulbs([L + 0.25, 12.4, -2.6], [L + 0.25, 12.4, 24], 34, 0.9); bulbs([R - 0.25, 12.4, 24], [R - 0.25, 12.4, 0], 30, 0.9); bulbs([-14, 12.4, B - 0.25], [16, 12.4, B - 0.25], 36, 0.9);
-  // a canopy over the bed
   for (const e of [-1, 1]) for (let i = 0; i < 9; i++) { const u = i / 8; k.tube([[L + 1.6, 12.6, bz], [L + 1.2 + u * 3, 9.5, bz + e * (2.2 + u * 0.8)], [L + 0.7 + u * 3.6, 5, bz + e * 3.75], [L + 0.6 + u * 3.7, 0.4, bz + e * 3.9]], 0.24, ['#ffffff', '#dff0ff', '#eee6ff'][i % 3], { seg: 14, sides: 6, mat: 'cloth' }); } k.torus(1, 0.1, '#fff8fb', L + 1.6, 12.6, bz, { r: [H, 0, 0] });
   // the dressing table, with bulbs around its mirror
   const vz = 18.6; k.box(1.9, 0.18, 5.6, '#fff0f7', L + 1.05, 3.1, vz, { mat: 'gloss' }); k.box(1.7, 1, 5.2, '#ffd9ec', L + 1.05, 2.1, vz); for (const e of [-1, 1]) { k.box(0.2, 2.1, 0.2, '#fff0f7', L + 1.7, 0, vz + e * 2.4); k.ball(0.09, '#ffb4d8', L + 1.95, 2.6, vz + e * 1.2, { seg: 12, mat: 'gloss' }); } k.cyl(1.75, 1.75, 0.14, '#ffe3f1', L + 0.25, 5.6, vz, { r: [0, 0, H], seg: 56 }); k.cyl(1.5, 1.5, 0.16, '#e9b8dc', L + 0.27, 5.6, vz, { r: [0, 0, H], seg: 56, mat: 'metal' }); for (let i = 0; i < 14; i++) { const a = i * 0.4488; k.ball(0.13, '#fff0dc', L + 0.4, 5.67 + Math.cos(a) * 1.64, vz + Math.sin(a) * 1.64, { mat: 'lamp', seg: 10 }); }
   [['#cfe0ff', 0.7, 0.2], ['#ffe0cc', 0.95, 0.15], ['#d9ccff', 0.6, 0.22]].forEach(([c, h, q], i) => { const z = vz - 2.45 + i * 0.42; k.cyl(q, q, h, c, L + 0.5, 3.28, z, { mat: 'gloss', seg: 20 }); k.cyl(q * 0.5, q * 0.5, 0.16, '#ffe6b0', L + 0.5, 3.28 + h, z, { mat: 'metal', seg: 16 }); }); k.cyl(0.24, 0.2, 0.55, '#c4ecd9', L + 0.55, 3.28, vz + 2.3, { mat: 'gloss', seg: 20 }); for (let i = 0; i < 5; i++) { const a = i * 1.26, e = [L + 0.55 + Math.cos(a) * 0.2, 4.35 + (i % 2) * 0.14, vz + 2.3 + Math.sin(a) * 0.2]; k.tube([[L + 0.55, 3.5, vz + 2.3], e], 0.03, ['#ffd9c2', '#d9ccff', '#cfe0ff'][i % 3], { seg: 4, sides: 6 }); k.ball(0.09, ['#ff9dbb', '#a98bff', '#ffb493'][i % 3], ...e, { s: [1, 1.5, 1], mat: 'cloth', seg: 10 }); }
   const seatTop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 9, 5.8)); seatTop.position.set(L + 1, 4.2, vz); seatTop.updateMatrixWorld(); k.cyl(1.05, 1.05, 0.5, '#d9ccff', L + 3.3, 1.6, vz, { mat: 'cloth' }); k.cyl(0.12, 0.7, 1.6, '#e6cbe6', L + 3.3, 0, vz, { mat: 'metal' });
   hot(seatTop, 'vanity');
-  // plush animals
   for (const [a, b, kind, x, y, z, ry, q] of [['#fff0f7', '#ffc6e0', 'bunny', L + 2.9, 2.35, bz + 1.9, 1.3, 1.3], ['#ffc6e0', '#fff0f7', 'cat', L + 3, 2.35, bz - 1.4, 1.75, 1.15], ['#d9b8ff', '#fff0f7', 'bunny', 2.2, 2.25, 22.3, 3.3, 1.15]]) { const g = plush(a, b, kind); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(q); scene.add(g); }
-  // the arcade machine
   const a = new Kit(); a.box(3, 1.1, 2.6, '#c4ecd9', 0, 0, 0); a.box(3, 2.3, 2.6, '#c4ecd9', 0, 1.1, 0); a.box(3, 0.4, 3.2, '#c4ecd9', 0, 3.4, 0.35, { r: [0.12, 0, 0] }); a.box(3, 3.4, 1.7, '#c4ecd9', 0, 3.6, -0.45); a.box(3, 1.1, 2.4, '#c4ecd9', 0, 7, -0.1);
   for (const s of [-1.55, 1.55]) { a.box(0.12, 8.2, 2.7, '#d9ccff', s, 0, -0.05); a.box(0.05, 7.9, 0.05, s < 0 ? '#b4c0ff' : '#dcb4ff', s, 0.15, 1.33, { mat: 'lamp', round: 0 }); }
   const sk = new Kit(); sk.cyl(0.04, 0.04, 0.5, GREY, 0, 0, 0, { mat: 'metal' }); sk.ball(0.16, '#dcb4ff', 0, 0.57, 0, { mat: 'soft' }); const stick = sk.build(); stick.position.set(-0.8, 3.85, 1.1); ['#ffb0d4', '#b4c0ff', '#dcb4ff', '#ffb0d4'].forEach((c, i) => a.cyl(0.13, 0.13, 0.12, c, 0.2 + (i % 2) * 0.42 + (i > 1 ? 0.12 : 0), 3.78, 0.9 + (i > 1 ? 0.42 : 0), { mat: 'soft' }));
@@ -171,19 +167,14 @@ function build(screenTexture, plots) {
   for (let i = 0; i < 46; i++) k.box(0.2, 14, 0.2, ['#f2a9c8', '#e06a9f', '#ff8fbe'][i % 3], -5.05 + i * 0.3, 0, -3.2, { round: 0, mat: 'matte' }); k.box(14.2, 14, 0.06, '#c9588d', 1.6, 0, -3.36, { round: 0, mat: 'matte' }); tone.map = cool;
   k.box(13.8, 0.05, 0.05, '#ffb0d4', 1.6, 3.2, -3.05, { mat: 'lamp', round: 0 }); k.box(33, 0.5, 0.1, BLACK, 0.75, 0, -3.02);
 
-  // window
   const wx = -8.4; for (const x of [-11.35, -5.5]) k.box(0.26, 8.6, 0.5, BLACK, x, 3.05, -3.35, { mat: 'metal' }); for (const y of [3, 11.5]) k.box(6.1, 0.22, 0.6, BLACK, wx, y, -3.3, { mat: 'metal' }); k.box(0.1, 8.4, 0.2, BLACK, wx, 3.1, -3.45, { mat: 'metal' }); k.box(6.2, 0.14, 0.9, COAL, wx, 2.95, -3.1);
   const view = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 10), new THREE.MeshBasicMaterial({ map: paint(700, 820, city), color: new THREE.Color(0.95, 0.95, 1.05) })); view.position.set(wx, 7.2, -5.6); scene.add(view); const noon = new THREE.Mesh(view.geometry, new THREE.MeshBasicMaterial({ map: paint(700, 820, (x, w, h) => city(x, w, h, true)), transparent: true, opacity: 0 })); noon.position.set(wx, 7.2, -5.55); scene.add(noon); const night2 = new THREE.Mesh(view.geometry, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: paint(700, 820, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h * 0.8); g.addColorStop(0, 'rgba(12,16,58,1)'); g.addColorStop(0.6, 'rgba(30,34,96,.85)'); g.addColorStop(1, 'rgba(40,40,110,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); const r = rng(8); for (let i = 0; i < 130; i++) { x.fillStyle = `rgba(235,240,255,${0.3 + r() * 0.7})`; const q = 1 + r() * 2.4; x.fillRect(r() * w, r() * h * 0.42, q, q); } x.fillStyle = '#fff6d8'; x.beginPath(); x.arc(w * 0.7, h * 0.17, 40, 0, 7); x.fill(); x.fillStyle = 'rgba(14,18,62,1)'; x.beginPath(); x.arc(w * 0.7 + 18, h * 0.17 - 10, 35, 0, 7); x.fill(); }) })); night2.position.set(wx, 7.2, -5.5); scene.add(night2); const pane = new THREE.Mesh(new THREE.PlaneGeometry(5.7, 8.4), new THREE.MeshBasicMaterial({ color: '#9fc4ff', transparent: true, opacity: 0.05, depthWrite: false })); pane.position.set(wx, 7.3, -3.5); scene.add(pane);
 
-  // desk
   tone.map = vivid;
   k.box(13, 0.2, 4.3, '#fffaf4', 0.4, 2.98, -0.75, { round: 0.06, mat: 'gloss' }); k.box(12.8, 0.05, 0.05, '#ffb0d4', 0.4, 2.92, 1.34, { mat: 'lamp', round: 0 }); for (const x of [-5.6, 6.4]) { k.box(0.18, 2.9, 0.5, BLACK, x, 0.08, -0.75, { mat: 'metal' }); k.box(0.2, 0.12, 3.4, BLACK, x, 0, -0.75, { mat: 'metal' }); k.box(0.2, 0.14, 3.6, BLACK, x, 2.84, -0.75, { mat: 'metal' }); } k.box(11.8, 0.4, 0.08, BLACK, 0.4, 2.2, -2, { mat: 'metal' });
-  // monitor
   k.box(S.w + 0.12, S.h + 0.16, 0.12, BLACK, 0, S.at.y - S.h / 2 - 0.1, S.at.z - 0.08, { round: 0.04 }); k.box(S.w - 1.2, S.h - 1, 0.3, COAL, 0, S.at.y - S.h / 2 + 0.4, S.at.z - 0.28, { round: 0.12 }); k.box(0.34, 1.5, 0.16, GREY, 0, 3.18, -1.32, { mat: 'metal' }); k.box(2.5, 0.06, 1.35, GREY, 0, 3.18, -1.1, { mat: 'metal', round: 0.025 }); k.ball(0.022, '#ffb4d8', S.w / 2 - 0.14, S.at.y - S.h / 2 - 0.06, S.at.z - 0.01, { mat: 'lamp', seg: 8 });
-  // light bar on the monitor
   k.cyl(0.07, 0.07, 3, BLACK, 0, S.at.y + S.h / 2 - 1.32, S.at.z + 0.12, { r: [0, 0, Math.PI / 2], mat: 'metal' }); 
 
-  // mat, keyboard and mouse
   k.box(7, 0.025, 2.05, '#fffaf4', 0.5, 3.18, 0.28, { round: 0.01, mat: 'matte' }); k.box(6.96, 0.012, 0.018, '#ffb0d4', 0.5, 3.19, 1.3, { mat: 'lamp', round: 0 });
   const kb = new Kit(); kb.box(3.3, 0.12, 1.2, '#fffaf4', 0, 0, 0, { round: 0.04, mat: 'metal' }); kb.box(3.24, 0.02, 1.14, '#f8bad6', 0, 0.115, 0, { mat: 'soft', round: 0 });
   const keyboard = makeKeyboard(), kg = kb.build(); kg.position.set(-0.35, 3.21, 0.4); kg.rotation.x = 0.06; kg.add(keyboard.group); keyboard.group.traverse((o) => { o.userData.act = 'key'; }); hits.push(keyboard.caps); scene.add(kg);
@@ -198,7 +189,6 @@ function build(screenTexture, plots) {
 
   // headphones; what else is on the desk is in things.js
   k.cyl(0.42, 0.45, 0.05, BLACK, -3.1, 3.18, 0.5, { mat: 'metal' }); k.cyl(0.035, 0.035, 1.4, GREY, -3.1, 3.2, 0.5, { mat: 'metal' }); const headphones = makeHeadphones(scene, hot, -3.1, 4, 0.5);
-  // light panels on the wall
   [[0, 0], [1, 0], [2, 0], [0.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, -1], [3, 0]].forEach(([a, b]) => { const x = -4.15 + a * 0.98, y = 9.05 + b * 0.85; k.cyl(0.55, 0.55, 0.07, '#fce0ee', x, y - 0.035, -3.03, { r: [Math.PI / 2, 0, 0], seg: 6 }); });
   // shelf with a model of every project
   fine.value = 0.45; const models = plots.filter((p) => !['cv', 'contact'].includes(p.id)).slice(0, 5), gap = 1.78, w = Math.max(5, models.length * gap + 0.3), sx = 7.07 - w / 2; k.box(w, 0.12, 1.7, BLACK, sx, 8.35, -2.3, { mat: 'gloss' }); k.box(w - 0.2, 0.03, 0.03, '#ffc6e0', sx, 8.32, -1.5, { mat: 'lamp', round: 0 });
@@ -217,7 +207,6 @@ function build(screenTexture, plots) {
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(S.w, S.h), new THREE.MeshBasicMaterial({ map: screenTexture })); glass.position.copy(S.at); scene.add(hot(glass, 'enter')); const desktop = makeDesktop(scene, hot, glass, S); more.spots.desk = { stand: [1.5, 7.5], from: new THREE.Vector3(0, 6.05, 5.7), to: new THREE.Vector3(0, 4.72, -0.9) };
   const things = makeThings(scene, hot);
 
-  // light
   const hemi = new THREE.HemisphereLight('#ffffff', '#efe9f2', 2.1), beam = wash(scene, '#fff0c4', 11, 15, [-5.4, 0.04, 6], 0, 0, -Math.PI / 2), bulbs = []; washes.pop(); scene.add(hemi); beam.rotation.z = 0.28;
   const glow = new THREE.PointLight('#c9b8ff', 9, 9, 1.6); glow.position.set(0, 5.6, 1.4); scene.add(glow);
   const key2 = new THREE.SpotLight('#fff3ee', 95, 26, 0.75, 0.9, 1.8); key2.position.set(-3.5, 13.5, 7.5); key2.target.position.set(1, 3.4, -1); key2.castShadow = true; key2.shadow.mapSize.set(1024, 1024); key2.shadow.bias = -0.0006; key2.shadow.normalBias = 0.02; key2.shadow.radius = 5; scene.add(key2, key2.target);

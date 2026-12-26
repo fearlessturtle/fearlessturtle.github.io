@@ -15,7 +15,7 @@ export function makeThings(scene, hot) {
   const list = new Map(), env = {}, eye = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), tmp = new THREE.Vector3();
   let held = null, spinX = 0, spinY = 0, now = 0;
 
-  // ── small things that fly: hearts, drops, bubbles, flames ──
+  // Small things that fly: hearts, drops, bubbles, flames
   const hs = new THREE.Shape(); for (let i = 0; i <= 30; i++) { const a = (i / 30) * Math.PI * 2; hs[i ? 'lineTo' : 'moveTo'](Math.sin(a) ** 3, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16); }
   const shapes = { heart: new THREE.ShapeGeometry(hs), ball: new THREE.SphereGeometry(1, 10, 8), note: new THREE.ShapeGeometry([new THREE.Shape([[-0.1, -0.6], [0.1, -0.6], [0.1, 0.5], [0.7, 0.2], [0.7, 0.5], [0.1, 0.9], [-0.1, 0.9]].map((p) => new THREE.Vector2(...p))), new THREE.Shape(Array.from({ length: 14 }, (_, i) => new THREE.Vector2(-0.3 + Math.cos(i * 0.449) * 0.4, -0.65 + Math.sin(i * 0.449) * 0.28)))]) };
   const bits = Array.from({ length: 48 }, () => { const m = new THREE.Mesh(shapes.ball, new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false })); m.visible = false; scene.add(m); return { m, v: new THREE.Vector3(), life: 0, len: 1, g: 0, s: 1 }; }); let nextBit = 0;
@@ -24,7 +24,7 @@ export function makeThings(scene, hot) {
   const beep = (...a) => env.audio.tone(...a), soundOn = () => { if (!env.audio.on) { env.audio.toggle(); env.pressed(); } };
   const spotOn = (t, x, y, z) => t.group.localToWorld(new THREE.Vector3(x, y, z));
 
-  // ── things you can take. `at` is the middle of the thing, `tilt` how it lies in the hand ──
+  // Things you can take. `at` is the middle of the thing, `tilt` how it lies in the hand
   function thing(id, inner, at, o) {
     const group = new THREE.Group(); group.add(inner); group.position.set(...at); group.rotation.y = o.turn ?? 0; scene.add(hot(group, 'thing:' + id));
     const t = { id, group, inner, home: group.position.clone(), rest: group.quaternion.clone(), base: group.scale.x, size: 1, tilt: [0.12, 0, 0], shift: [0, 0], wait: 0.75, u: 0, squash: 0, ...o }; list.set(id, t); return t;
@@ -70,7 +70,7 @@ export function makeThings(scene, hot) {
     thing('plant', g, [-7.6, 2.2, -1.4], { size: 0.235, bloom: 0, act(t) { for (let i = 0; i < 16; i++) puff('ball', pickOne(['#8fd0ff', '#b8e4ff']), spotOn(t, rand(-1.4, 1.4), 3.4, rand(-0.6, 0.6)), new THREE.Vector3(0, -0.2, 0), { size: 0.022, len: 0.8, g: 2.2 }); for (let i = 0; i < 5; i++) beep('sine', rand(900, 1700), 700, 0.08, 0.07, i * 0.09); t.goal = t.goal >= 1 ? 0.34 : Math.min(1, (t.goal ?? 0) + 0.34); },
       step(t, dt) { t.bloom += ((t.goal ?? 0) - t.bloom) * Math.min(1, dt * 1.6); buds.forEach((b, i) => { const s = Math.max(0, Math.min(1, t.bloom * 16 - i)); b.visible = s > 0.02; b.scale.setScalar(Math.max(0.01, smooth(s))); }); } }); }
 
-  // ── things that stay where they are ──
+  // Things that stay where they are
   // the panels on the wall are a small xylophone
   const NOTES = [523, 587, 659, 784, 880, 1047, 1319, 440, 1175], hex = new THREE.CylinderGeometry(0.52, 0.52, 0.09, 6).rotateX(H);
   const panels = [[0, 0], [1, 0], [2, 0], [0.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, -1], [3, 0]].map(([a, b], i) => { const m = new THREE.Mesh(hex, new THREE.MeshBasicMaterial()); m.position.set(-4.15 + a * 0.98, 9.05 + b * 0.85, -3); m.userData.c = (i * 3) % 4; m.material.color.set(PASTEL[m.userData.c]); scene.add(hot(m, 'hex:' + i)); return { m, flash: 0 }; });

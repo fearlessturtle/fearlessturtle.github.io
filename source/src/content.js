@@ -1,6 +1,4 @@
-// ─────────────────────────────────────────────────────────────
 //  This is the only file you need to edit to change the site.
-// ─────────────────────────────────────────────────────────────
 
 export const me = {
   // The big floating letters you can fly into. Every line is a row. Short rows look best.

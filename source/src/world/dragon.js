@@ -44,11 +44,8 @@ export function makeDragon() {
     if (r > 0.07 && (z < -0.4 || z > 1.75)) k.add(new THREE.ConeGeometry(r * 0.17, r * (z > 1.6 ? 1.25 : 0.95), 5), '#c9cdfb', { p: [0, y + r * 1.32, z - r * 0.25], r: [-0.95, 0, 0], s: [0.45, 1, 1], mat: 'glow' });
     z -= L * 0.86;
   }
-  // saddle
   k.ball(0.5, '#4a5fe0', 0, 0.62, 0.62, { s: [0.92, 0.36, 1.25], mat: 'gloss', seg: 26 }); k.torus(0.44, 0.03, '#9fb0ff', 0, 0.7, 0.62, { r: [Math.PI / 2, 0, 0], s: [0.95, 1.3, 1], mat: 'glow', seg: 40 });
-  // tail blade
   k.add(new THREE.OctahedronGeometry(0.42, 0), '#3d62d8', { p: [0, spineY(-9), -9.3], s: [1.15, 0.08, 1.7], mat: 'glow' });
-  // head
   const hy = spineY(4.3);
   k.ball(0.36, BLACK, 0, hy + 0.05, 4.5, { s: [0.92, 0.82, 1.25], mat: 'gloss' }); k.add(taperTube([[0, hy + 0.06, 4.6], [0, hy - 0.02, 5.2], [0, hy - 0.12, 5.75]], 0.27, 0.12, 12, 14), BLACK, { mat: 'gloss' });
   k.add(taperTube([[0, hy + 0.2, 4.35], [0, hy + 0.17, 5], [0, hy + 0.02, 5.72]], 0.2, 0.07, 12, 10), DARK, { mat: 'metal', s: [1.15, 1, 1] }); k.add(taperTube([[0, hy - 0.2, 4.5], [0, hy - 0.27, 5.1], [0, hy - 0.27, 5.55]], 0.16, 0.06, 10, 10), DARK, { mat: 'metal', s: [1.2, 1, 1] });
@@ -56,9 +53,7 @@ export function makeDragon() {
     k.ball(0.085, '#cfe4ff', s * 0.25, hy + 0.13, 4.86, { s: [0.6, 0.55, 1.5], r: [0.1, s * 0.25, 0], mat: 'lamp', seg: 14 }); k.add(taperTube([[s * 0.2, hy + 0.25, 4.98], [s * 0.3, hy + 0.27, 4.7], [s * 0.36, hy + 0.3, 4.35]], 0.05, 0.03, 8, 6), STEEL, { mat: 'metal' });
     k.add(taperTube([[s * 0.2, hy + 0.27, 4.4], [s * 0.36, hy + 0.55, 3.85], [s * 0.5, hy + 0.62, 3.2], [s * 0.5, hy + 0.85, 2.65]], 0.085, 0.012, 16, 8), STEEL, { mat: 'metal' }); k.add(taperTube([[s * 0.29, hy + 0.05, 4.35], [s * 0.52, hy + 0.1, 3.95], [s * 0.68, hy + 0.05, 3.5]], 0.065, 0.01, 12, 7), STEEL, { mat: 'metal' });
     k.add(taperTube([[s * 0.24, hy - 0.05, 4.7], [s * 0.2, hy - 0.08, 5.2], [s * 0.1, hy - 0.12, 5.7]], 0.014, 0.01, 10, 5), BLUE, { mat: 'glow' }); k.ball(0.022, BLUE, s * 0.07, hy, 5.86, { mat: 'glow', seg: 8 });
-    // legs, folded back
     for (const [z, l] of [[1.1, 0.8], [-1.5, 1]]) { const y = -0.25; k.add(taperTube([[s * 0.42, y, z], [s * 0.66, y - 0.42, z + 0.1], [s * 0.6, y - 0.62, z - 0.6 * l]], 0.19, 0.1, 12, 10), BLACK, { mat: 'gloss' }); k.add(taperTube([[s * 0.6, y - 0.62, z - 0.6 * l], [s * 0.58, y - 0.55, z - 1.2 * l], [s * 0.56, y - 0.68, z - 1.6 * l]], 0.09, 0.05, 10, 8), STEEL, { mat: 'metal' }); for (const q of [-1, 0, 1]) k.add(taperTube([[s * 0.56 + q * 0.05, y - 0.68, z - 1.55 * l], [s * 0.56 + q * 0.1, y - 0.76, z - 1.8 * l], [s * 0.56 + q * 0.11, y - 0.86, z - 1.92 * l]], 0.035, 0.006, 6, 6), '#c9d3f3', { mat: 'metal' }); k.ball(0.075, BLUE, s * 0.62, y - 0.62, z - 0.6 * l, { mat: 'glow', seg: 12 }); }
-    // wing bones
     const w = wingPoints(s); k.add(taperTube([w.shoulder, w.shoulder.clone().lerp(w.elbow, 0.5).add(new THREE.Vector3(0, 0.12, 0)), w.elbow], 0.21, 0.12, 14, 12), BLACK, { mat: 'gloss' }); k.add(taperTube([w.elbow, w.elbow.clone().lerp(w.wrist, 0.5).add(new THREE.Vector3(0, 0.06, 0.05)), w.wrist], 0.12, 0.085, 14, 10), DARK, { mat: 'metal' });
     for (const j of [w.shoulder, w.elbow, w.wrist]) { k.ball(0.165, STEEL, j.x, j.y, j.z, { mat: 'metal', seg: 16 }); k.torus(0.165, 0.028, BLUE, j.x, j.y, j.z, { mat: 'glow', r: [Math.PI / 2, 0, 0], seg: 20 }); }
     w.tips.slice(0, 5).forEach((t, i) => { const m = w.wrist.clone().lerp(t, 0.5); m.y += 0.16; k.add(taperTube([w.wrist, m, t], i ? 0.055 : 0.085, 0.012, 22, 7), i ? DARK : BLACK, { mat: 'metal' }); if (!i) { const e = w.wrist.clone().lerp(t, 0.5); k.add(taperTube([w.wrist.clone().add(new THREE.Vector3(0, 0.08, 0.03)), e.add(new THREE.Vector3(0, 0.235, 0.05)), t.clone().add(new THREE.Vector3(0, 0.02, 0))], 0.022, 0.006, 22, 5), BLUE, { mat: 'glow' }); } });

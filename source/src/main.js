@@ -40,7 +40,7 @@ async function boot() {
   await Promise.race([document.fonts.load('600 40px Consolas, "Cascadia Code Variable"', 'MİÜ'), new Promise((r) => setTimeout(r, 900))]);
   const breathe = () => new Promise((r) => setTimeout(r)); // lets the page draw a frame in the middle of long work
 
-  // ── part one: the room. It is small, so it can show while the world is still being built ──
+  // Part one: the room. It is small, so it can show while the world is still being built
   const layout = makeLayout(places), time = clock, FOV = 42, canvas = renderer.domElement; let W = 1, H = 1, ratio = 1, mode = 'room', trip = 0, world = null, wanted = null;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // nothing that throws a shadow in the room moves
   const target = new THREE.WebGLRenderTarget(800, 450, { type: THREE.HalfFloatType }), roomCam = new THREE.PerspectiveCamera(FOV, 1, 0.3, 120);
@@ -103,7 +103,7 @@ async function boot() {
     wanted = { act: 'enter' }; if (e.type !== 'click') return; const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), roomCam); const hit = r.intersectObjects(room.hits, true)[0]; if (hit) wanted = { act: hit.object.userData.act, hit };
   }; canvas.addEventListener('click', early); addEventListener('keydown', early);
 
-  // ── part two: the world inside the computer ──
+  // Part two: the world inside the computer
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 2400), screenCam = new THREE.PerspectiveCamera(FOV, SCREEN.w / SCREEN.h, 0.5, 2400); let steps = 0; const next = async () => { progress(Math.min(0.9, ++steps / 16)); await breathe(); };
   scene.fog = new THREE.Fog('#d5e6dc', 110, 620); scene.environment = shine;
   const hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight(); scene.add(hemi, sun, sun.target); const SUN = new THREE.Vector3(-46, 84, 58);
@@ -145,7 +145,7 @@ async function boot() {
   const painted = {}, skyOnly = new THREE.Scene(), paintSky = (n) => { if (painted[n]) return; painted[n] = true; const was = night.value; night.value = n; skyOnly.add(sky.painter); const cube = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType, generateMipmaps: false }); new THREE.CubeCamera(0.1, 200, cube).update(renderer, skyOnly); sky.sky.material.uniforms[n ? 'uDark' : 'uDay'].value = cube.texture; night.value = was; };
   paintSky(1); await next();
 
-  // ── input ──
+  // Input
   let reach = null, auto = null, focus = null, orbit = 0, tilt = 0, zoom = 1, darkGoal = 1, after = null, seat = true, home = null, goal = null, leap = null, skip = null, pending = null, inDoor = false, jumped = false;
   const keys = new Set(), input = { fwd: 0, turn: 0, lift: 0, boost: false };
   const KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'up', KeyQ: 'up', KeyX: 'down', KeyC: 'down', KeyZ: 'down' };
@@ -240,7 +240,7 @@ async function boot() {
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'room' && room.things.held) return; if (spot === 'telescope') return scope.zoom(Math.exp(e.deltaY * 0.0012)); if (spot === 'desk' && room.desktop.minimised) return room.desktop.scroll(Math.sign(e.deltaY) * 2); if (spot) { if (e.deltaY > 0) rise(); return; } if (roam && mode === 'room') return; if (mode === 'room' && e.deltaY < 0) enterComputer(); else zoom = clamp(zoom * Math.exp(e.deltaY * 0.0008), 0.6, 2); }, { passive: false });
 
-  // ── moving between places ──
+  // Moving between places
   const plotOf = (id) => layout.plots.find((p) => p.id === id);
   function enterComputer(then) { if (mode !== 'room') return; rise(); room.desktop.restore(true); spotMark.visible = false; ui.hide(true); after = typeof then === 'function' ? then : null; keys.clear(); yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yawGoal = pitchGoal = 0; audio.chime(); setMode('in'); if (calm) trip = 1; }
   function leave() { if (room.things.held) return room.things.put(); if (spot) return rise(); if (inRoom() || mode === 'land' || mode === 'hop' || mode === 'mount') return; ui.hide(true); auto = focus = goal = home = skip = pending = null; seat = true; keys.clear(); thumb.set(0, 0); spawn(); orbit = tilt = 0; zoom = 1; trip = calm ? 0 : 1; setMode('out'); flash(); }
@@ -273,7 +273,7 @@ async function boot() {
   }
   addEventListener('hashchange', route);
 
-  // ── day and night inside the computer ──
+  // Day and night inside the computer
   let glowing = 0.5; const C = (a, b) => [new THREE.Color(a), new THREE.Color(b)], TINT = { sun: C('#fff4e2', '#a4baff'), hs: C('#dfeaff', '#5080f4'), hg: C('#9fb39a', '#163472'), fog: C('#86b8ea', '#142e80') };
   const mix = (t, k, n) => t.copy(TINT[k][0]).lerp(TINT[k][1], n);
   function light(n) {
@@ -281,7 +281,7 @@ async function boot() {
     if (n < 1) paintSky(0); sun.intensity = 4.2 - n * 3; hemi.intensity = 1.1 + n * 0.25; scene.environmentIntensity = 0.7; for (const m of lit) m.emissiveIntensity = m.userData.base + n * 0.6; glowing = 0.28 + n * 0.3;
   }
 
-  // ── cameras ──
+  // Cameras
   const camPos = new THREE.Vector3(), camAt = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantAt = new THREE.Vector3(), off = new THREE.Vector2(), wantOff = new THREE.Vector2(), tmp = new THREE.Vector3();
   let cut = true, chase = Math.PI;
   const between = (p, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, u = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz), 0, 0.8); return Math.hypot(p.x - a.x - dx * u, p.z - a.z - dz * u); };
@@ -304,7 +304,7 @@ async function boot() {
     camera.position.copy(camPos); camera.lookAt(camAt); camera.setViewOffset(W, H, off.x, off.y, W, H); screenCam.position.copy(camPos); screenCam.lookAt(camAt);
     sun.target.position.copy(seat ? S.pos : P.pos); sun.position.copy(sun.target.position).add(SUN);
   }
-  // ── one step of the world ──
+  // One step of the world
   const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), vv = new THREE.Vector3(), n3 = new THREE.Vector3();
   const push = (nx, ny, nz, depth) => { S.pos.x += nx * depth; S.pos.y += ny * depth; S.pos.z += nz * depth; const into = S.vel.x * nx + S.vel.y * ny + S.vel.z * nz; if (into < -9) audio.bump(-into * 0.5); if (into < 0 && ny < 0.7) S.v *= Math.exp(into * 0.012); if (ny > 0.7 && S.vy < 0) S.vy = 0; };
   function collide() {
@@ -371,7 +371,6 @@ async function boot() {
     ui.prompt(ui.open ? '' : mode === 'walk' ? 'ride' : reach ? 'land' : '');
     if (Math.abs(darkGoal - night.value) > 0.001) light(clamp(night.value + Math.sign(darkGoal - night.value) * dt * (calm ? 99 : 0.8), 0, 1));
     for (const u of updates) u(calm ? 6 : t); sky.update(t, seat ? S.pos : P.pos, dt); aim(dt, t); if (inRoom()) { if (dusk !== duskGoal) { dusk = calm ? duskGoal : clamp(dusk + Math.sign(duskGoal - dusk) * dt * 1.2, 0, 1); room.light(dusk); } room.keyboard.step(dt); room.desktop.step(dt, trip, spot === 'desk'); room.roll(dt, spot === 'desk'); room.novel.step(dt, spot === 'book', calm); room.album.step(dt, roomCam, calm); room.headphones.step(dt, roomCam, calm); room.things.step(dt, t, roomCam, calm, audio.on && audio.music?.playing ? audio.music : null); const hand = room.things.held; if (hand !== (document.body.dataset.held ?? null)) { if (hand) document.body.dataset.held = hand; else delete document.body.dataset.held; } if (mode === 'room') { room.slots.step(dt); wander(dt); } if (spot === 'arcade') { if (ease < 0.3) room.game.step(dt, (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), keys.has('up') || keys.has('u') || grab === 'ship'); } else if (mode === 'room') yawGoal += ((keys.has('l') ? 1 : 0) - (keys.has('r') ? 1 : 0)) * dt * 1.7; const tune = audio.on && audio.music?.playing ? audio.music : null; room.update(t, !!spot, tune); aimRoom(t); wallet.step(roomCam, dt, mode === 'room' && spot === 'slots', t); peep = spot === 'telescope' && ease < 0.3; if (lens.classList.contains('on') !== peep) lens.classList.toggle('on', peep); if (peep) scope.step(dt, t, W / H, duskGoal); player.step(roomCam, dt, mode === 'room' && (spot === 'sofa' || (tune && !room.things.held && (!spot || spot === 'bed'))), spot === 'sofa', audio.on ? audio.music : null, t); if (spot === 'vanity' || (mode === 'room' && dressed < 2)) { dressed++; vanity.step(renderer, dt, t, spot === 'vanity'); } }
-    // names above the islands
     camera.updateMatrixWorld(); if (playing() && !ui.open) for (const p of layout.plots) { vv.copy(p.site); vv.y += p.view.height * 2 + 4; const d = vv.distanceTo(S.pos); vv.project(camera); ui.label(p.id, vv.z < 1, (vv.x * 0.5 + 0.5) * W, (0.5 - vv.y * 0.5) * H, d, p === home || d < 24); }
   }
   let peep = false, odd = 0, dressed = 0;
