@@ -12,6 +12,8 @@ body.world #stage canvas { touch-action: none; }
   font: 500 13px/1 "JetBrains Mono", monospace; color: var(--text); padding: 10px 13px; border-radius: 3px;
   border: 1px solid rgb(var(--line) / 0.32); background: rgb(var(--back) / 0.78);
 }
+.hud a.code { pointer-events: auto; display: inline-block; font: 500 13px/1 "JetBrains Mono", monospace; color: var(--text); padding: 10px 13px; border-radius: 3px; border: 1px solid rgb(var(--line) / 0.32); background: rgb(var(--back) / 0.78); text-decoration: none; }
+.hud a.code:hover, .hud a.code:focus-visible { border-color: var(--main); color: #FFF; background: rgb(var(--lift) / 0.95); }
 .hud button:hover { border-color: var(--main); color: #FFF; background: rgb(var(--lift) / 0.95); }
 .hud button.strong { background: var(--main); border-color: var(--main); color: rgb(var(--ink)); font-weight: 700; }
 .hud button.strong:hover { background: var(--pale); color: rgb(var(--ink)); }

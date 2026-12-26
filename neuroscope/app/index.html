@@ -15,29 +15,73 @@ html, body { margin: 0; background: #080d18; }
 #bar i { display: block; width: 100%; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #4c9df0, #9b8cff); transform-origin: left; transform: scaleX(.02); transition: transform .6s; }
 #busy { position: fixed; top: 14px; left: 50%; z-index: 999999; padding: 8px 16px; border: 1px solid #4c9df0; border-radius: 99px; background: #0b1326; color: #e8eef7; font: 500 14px/1.4 "JetBrains Mono", Consolas, monospace; }
 #busy[hidden] { display: none; }
+#still { position: fixed; inset: 0; z-index: 99999; background: #080d18; } #still[hidden], #soon[hidden] { display: none; }
+#soon { position: fixed; right: 18px; bottom: 18px; z-index: 999999; padding: 10px 16px 13px; overflow: hidden; border: 1px solid #4c9df0; border-radius: 12px; background: #0b1326; color: #e8eef7; font: 500 14px/1.4 "JetBrains Mono", Consolas, monospace; }
+#soon i { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: linear-gradient(90deg, #4c9df0, #9b8cff); transform-origin: left; transform: scaleX(.02); transition: transform .6s; }
 #wait a { color: #8fc0ff; }
 </style>
 </head>
 <body>
 <div id="root"></div>
+<div id="still" hidden></div>
+<div id="soon" role="status" hidden><i></i><span></span></div>
 <div id="busy" role="status" hidden>Calculating...</div>
 <div id="wait" role="status"><b>Starting NeuroScope</b><div id="bar"><i></i></div><span id="step">Loading Python</span><p>The real Python app runs here, inside your browser. The first start can take up to a minute. After that, pages open quickly.</p></div>
 <!-- The app is unchanged in neuroscope.zip. stlite runs it with Pyodide, and site_app.py
      replaces what a browser cannot do. -->
 <script type="module">
-const $ = (s) => document.querySelector(s), here = (p) => new URL(p, location.origin + location.pathname).href;
+const $ = (s) => document.querySelector(s), live = (s) => document.querySelector('#root ' + s), here = (p) => new URL(p, location.origin + location.pathname).href;
 let first = decodeURIComponent(location.hash.slice(1)) || 'Dashboard', ready = false, wanted = null, share = 0.02, goal = 0.12;
 const STEPS = [['Loading Pyodide', 'Loading Python', 0.3], ['Mounting', 'Unpacking the app', 0.34], ['Installing', 'Loading NumPy, SciPy and pandas', 0.62], ['Loading streamlit', 'Loading the pages', 0.72], ['', 'Drawing the first page', 0.97]];
-const links = () => [...document.querySelectorAll('[data-testid="stSidebarNavLink"]')];
+const links = () => [...document.querySelectorAll('#root [data-testid="stSidebarNavLink"]')];
 const link = (title) => links().find((a) => a.textContent.trim().endsWith(title));
 // the page around this one asks for a page by its name
-const tuck = () => { if (innerWidth < 800) setTimeout(() => document.querySelector('[data-testid="stSidebarCollapseButton"] button')?.click(), 250); }; // on a phone the menu would cover the page
+const tuck = () => { if (innerWidth < 800) setTimeout(() => live('[data-testid="stSidebarCollapseButton"] button')?.click(), 250); }; // on a phone the menu would cover the page
 window.openPage = (title) => {
-  if (!ready) { wanted = title; return; }
+  still(title); if (!ready) { wanted = title; return; }
   const press = () => { const a = link(title); if (a && a.getAttribute('aria-current') !== 'page') a.click(); if (a) tuck(); return !!a; };
   if (press()) return; // on a phone the menu has to come out first
-  document.querySelector('[data-testid="stExpandSidebarButton"]')?.click(); let n = 0; const t = setInterval(() => { if (press() || ++n > 20) clearInterval(t); }, 100);
+  live('[data-testid="stExpandSidebarButton"]')?.click(); let n = 0; const t = setInterval(() => { if (press() || ++n > 20) clearInterval(t); }, 100);
 };
+// Python needs a while to start. Until then each page is shown the way it looked when it
+// was saved with the example recording (pages/), and the real page takes its place when it is ready.
+const TITLES = ["The 3D World", "Dashboard", "Data Acquisition", "Data Export", "Signal Analysis", "Frequency Analysis", "Spike Analysis", "Neural Network Analysis", "3D Neural Visualization", "Comparison", "What Everything Means", "Guide", "Case Study: Closing Your Eyes", "Teach the Neurons", "Experiment Builder", "Learning Overview", "Pattern Recognition", "Associative Learning", "Habituation", "Reward-Based Learning", "Neural Synchronization", "Memory & Retention", "Neural Behavior Lab", "Experiment History", "Scientific Documentation", "Methods and Limits", "Settings"];
+const PLAIN = location.search === '?plain', seen = new Set(), size = innerWidth < 700 ? 'small' : 'wide', slug = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+let shown = null, own = false, press1 = null; const main = (root, mark) => root.querySelector(`[${mark}="stMain"]`);
+const page = (title) => fetch(here(`pages/${size}/${slug(title)}.html`)).then((r) => r.ok ? r.text() : Promise.reject(r.status));
+const styled = PLAIN ? null : new Promise((done) => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: here(`pages/${size}.css`), onload: done, onerror: done })); });
+async function still(title) {
+  if (PLAIN || own || seen.has(title)) { hide(); return; }
+  shown = title; press1 = null;
+  try { const [html] = await Promise.all([page(title), styled]); if (shown !== title) return; const box = $('#still'); box.innerHTML = html; box.hidden = false; $('#wait')?.classList.add('gone'); fit(); soon('Showing saved results. Controls start in a moment.'); swap(title); }
+  catch { if (shown === title) hide(); }
+}
+const soon = (text) => { $('#soon span').textContent = text; $('#soon').hidden = false; };
+const hide = () => { shown = null; $('#still').hidden = true; $('#still').replaceChildren(); $('#soon').hidden = true; };
+// charts were saved at one width, so they are scaled to this one
+const fit = () => document.querySelectorAll('#still [data-w]').forEach((c) => { c.style.zoom = 1; const w = c.parentElement.clientWidth; if (w) c.style.zoom = w / c.dataset.w; });
+addEventListener('resize', fit);
+function swap(title) {
+  let calm = 0; const t = setInterval(() => {
+    if (shown !== title) { clearInterval(t); return; }
+    const here1 = live('[data-testid="stSidebarNavLink"][aria-current="page"]')?.textContent.trim().endsWith(title);
+    const whole = document.querySelectorAll('#root .js-plotly-plot .main-svg').length >= document.querySelectorAll('#still .js-plotly-plot .main-svg').length;
+    calm = ready && here1 && whole && !running() ? calm + 1 : 0; if (calm < 5) return;
+    clearInterval(t); seen.add(title); const top = main($('#still'), 'data-still')?.scrollTop ?? 0, now = live('[data-testid="stMain"]'); if (now) now.scrollTop = top;
+    const again = press1; hide(); again?.();
+  }, 150);
+}
+// a press on a saved page: go to the other page, or press the same control when it works
+const CONTROL = 'button, input, textarea, summary, label, [role="combobox"], [role="tab"], [role="slider"], [data-baseweb="select"]';
+$('#still').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-still="stSidebarNavLink"]'); if (a) { e.preventDefault(); const text = a.textContent.trim(), title = TITLES.find((t) => text.endsWith(t)); if (title) openPage(title); return; }
+  const c = e.target.closest(CONTROL); if (!c) return; e.preventDefault();
+  const like = (root) => [...root.querySelectorAll(CONTROL)].filter((x) => x.tagName === c.tagName && x.textContent === c.textContent), n = like($('#still')).indexOf(c);
+  press1 = () => { const x = like($('#root'))[n]; if (!x) return; x.scrollIntoView({ block: 'nearest' }); x.focus(); x.click(); }; soon('Got it. This opens as soon as Python is ready.');
+}, true);
+// after a change in the real app the saved pages no longer match it
+$('#root').addEventListener('pointerdown', (e) => { if (e.target.closest('[data-testid="stSidebarNavLink"]')) { const text = e.target.closest('a').textContent.trim(), title = TITLES.find((t) => text.endsWith(t)); if (title && !own) setTimeout(() => still(title), 60); } else if (e.target.closest(CONTROL)) own = true; }, true);
+
 // the app has no server: a file to download comes straight from Python
 const INNER = 'https://stlite.invalid', inner = (url) => { const u = new URL(url), at = u.pathname.indexOf('/media/'); return app._kernel.sendHttpRequest({ method: 'GET', path: u.pathname.slice(at) + u.search, headers: {}, body: '' }).then((r) => { const h = new Headers(r.headers), headers = {}; h.forEach((v, k) => { headers[k] = v; }); return new Response(r.body, { status: r.statusCode, headers }); }); };
 const get = window.fetch.bind(window); window.fetch = (what, ...more) => { const url = String(what?.url ?? what); return url.startsWith(INNER) && url.includes('/media/') ? inner(url) : get(what, ...more); };
@@ -47,16 +91,18 @@ const press = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.cli
 };
 const fail = (text) => { $('#step').textContent = 'NeuroScope could not start'; $('#wait p').innerHTML = 'This browser may be too old, or the connection stopped. Reload to try again, or <a target="_blank" rel="noopener" href="https://github.com/fearlessturtle/NeuroScope#quick-start">run it on your computer</a>.'; console.error(text); };
 const timer = setInterval(() => {
-  share += (goal - share) * 0.05; $('#bar i').style.transform = `scaleX(${share})`;
+  share += (goal - share) * 0.05; document.querySelectorAll('#bar i, #soon i').forEach((b) => { b.style.transform = `scaleX(${share})`; });
   const toasts = [...document.querySelectorAll('.Toastify__toast')].map((t) => t.textContent).join(' ');
   for (const [mark, text, to] of STEPS) if (mark && toasts.toLowerCase().includes(mark.toLowerCase()) && to > goal) { goal = to; $('#step').textContent = text; }
-  if (document.querySelector('.stApp[data-test-script-state="running"]') && goal < 0.97) { goal = 0.97; $('#step').textContent = 'Drawing the first page'; }
-  if (document.querySelector('[data-testid="stMain"] h1')) { clearInterval(timer); ready = true; tuck(); $('#wait').classList.add('gone'); setTimeout(() => $('#wait').remove(), 600); app.install(['matplotlib']).catch(() => {}); if (wanted && wanted !== first) openPage(wanted); }
+  if (live('.stApp[data-test-script-state="running"]') && goal < 0.97) { goal = 0.97; $('#step').textContent = 'Drawing the first page'; }
+  if (live('[data-testid="stMain"] h1')) { clearInterval(timer); ready = true; tuck(); $('#wait').classList.add('gone'); setTimeout(() => $('#wait')?.remove(), 600); app.install(['matplotlib']).catch(() => {}); if (wanted && wanted !== first) { const w = wanted; wanted = null; openPage(w); } }
 }, 200);
 // Python works on one thing at a time, so say so while a page is being calculated
-let since = 0; setInterval(() => { const busy = ready && document.querySelector('[data-testid="stStatusWidget"], [data-stale="true"], .stApp[data-test-script-state="running"]'); since = busy ? since + 1 : 0; $('#busy').hidden = since < 3; }, 150);
+const running = () => live(':is([data-testid="stStatusWidget"], [data-stale="true"], .stApp[data-test-script-state="running"])');
+let since = 0; setInterval(() => { const busy = ready && !shown && running(); since = busy ? since + 1 : 0; $('#busy').hidden = since < 3; }, 150);
 let app;
 try {
+  await still(first); // first something to read, then Python
   const { mount } = await import('./stlite/stlite.js');
   app = mount({
     entrypoint: 'site_app.py', files: { 'site_app.py': { url: here('site_app.py') } }, archives: [{ url: here('neuroscope.zip'), format: 'zip' }],
@@ -64,7 +110,7 @@ try {
     prebuiltPackageNames: ['numpy', 'pandas', 'scipy', 'h5py', 'networkx'], requirements: ['plotly-6.9.0', 'python_multipart-0.0.37', 'itsdangerous-2.2.0'].map((w) => here(`wheels/${w}-py3-none-any.whl`)),
     env: { NEUROSCOPE_DEMO: '1', NEUROSCOPE_PAGE: first, NEUROSCOPE_FILES: here('./') },
     streamlitConfig: { 'theme.base': 'dark', 'theme.primaryColor': '#338CED', 'theme.backgroundColor': '#080D18', 'theme.secondaryBackgroundColor': '#111B2E', 'theme.textColor': '#E8EEF7', 'theme.borderColor': '#1E2A40', 'client.toolbarMode': 'minimal' },
-  }, $('#root'));
+  }, $('#root')); window.app = app;
 } catch (e) { clearInterval(timer); fail(e); }
 </script>
 </body>

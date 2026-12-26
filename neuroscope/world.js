@@ -47,6 +47,9 @@
     node.append(...inside.filter((x) => x != null));
     return node;
   }
+  // where the code of each page is
+  const CODE = { "What Everything Means": "meaning", "Data Acquisition": "acquisition", "Signal Analysis": "signals", "Frequency Analysis": "frequency", "Spike Analysis": "spikes", "Neural Network Analysis": "network", "3D Neural Visualization": "space", "Comparison": "comparison", "Experiment Builder": "experiment", "Teach the Neurons": "teach", "Case Study: Closing Your Eyes": "case_study", "Data Export": "export", "Methods and Limits": "methods" };
+  const source = (title) => `https://github.com/fearlessturtle/NeuroScope/blob/master/neuroscope/ui/pages/${CODE[title] ?? "dashboard"}.py`;
   const button = (text, run, more = {}) => el("button", { type: "button", on: { click: run }, ...more }, text);
 
   // Own shaders end like those of three.js, so that all colours match.
@@ -1243,8 +1246,9 @@
     place(p, step) {
       this.world.found.add(p.title); sessionStorage.setItem("ns-found", JSON.stringify([...this.world.found])); this.tally();
       const row = (a, b) => b ? el("p", {}, el("b", {}, a), b) : null, stops = this.stops();
-      const buttons = step === undefined ? [button(`Open ${p.name}`, () => this.world.enter(p), { class: "strong" })]
-        : [step ? button("Back", () => this.tour(step - 1)) : null, step < stops.length - 1 ? button("Next stop", () => this.tour(step + 1), { class: "strong" }) : button("Finish", () => { this.guide = null; this.card(null); }, { class: "strong" }), button("Open this page", () => this.world.enter(p))];
+      const code = el("a", { class: "code", href: source(p.title), target: "_blank", rel: "noopener" }, "See the code");
+      const buttons = step === undefined ? [button(`Open ${p.name}`, () => this.world.enter(p), { class: "strong" }), code]
+        : [step ? button("Back", () => this.tour(step - 1)) : null, step < stops.length - 1 ? button("Next stop", () => this.tour(step + 1), { class: "strong" }) : button("Finish", () => { this.guide = null; this.card(null); }, { class: "strong" }), button("Open this page", () => this.world.enter(p)), code];
       this.card(...[step === undefined ? null : el("small", {}, `Stop ${step + 1} of ${stops.length}`), el("h2", {}, p.name), el("p", { class: "ask" }, p.question),
         el("p", {}, p.what), row("Think of it as ", p.like), row("What you see here ", p.model), row("Careful ", p.careful), el("div", { class: "row" }, ...buttons.filter(Boolean))].filter(Boolean));
     }

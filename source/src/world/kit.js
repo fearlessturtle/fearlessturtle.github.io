@@ -84,7 +84,7 @@ export class Kit {
     if (typeof s === 'number') s = [s, s, s];
     M.compose(new THREE.Vector3(...p), Q.setFromEuler(E.set(...r)), new THREE.Vector3(...s));
     if (top) g.computeBoundingBox(); // a second colour towards the top of the shape
-    const n = g.attributes.position.count, tint = (v) => { const q = new THREE.Color(v); return tone.map ? tone.map(q) : q; }, c = tint(color), c2 = top && tint(top), col = new Float32Array(n * 3), t = new THREE.Color();
+    const n = g.attributes.position.count, tint = (v) => { const q = new THREE.Color(v); return tone.map ? tone.map(q, mat) : q; }, c = tint(color), c2 = top && tint(top), col = new Float32Array(n * 3), t = new THREE.Color();
     for (let i = 0; i < n; i++) {
       t.copy(c); if (top) { const b = g.boundingBox; t.lerp(c2, (g.attributes.position.getY(i) - b.min.y) / (b.max.y - b.min.y)); }
       col.set([t.r, t.g, t.b], i * 3);

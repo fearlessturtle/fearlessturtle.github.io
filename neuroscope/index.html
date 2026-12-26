@@ -8,7 +8,7 @@
 <style>
 html, body { height: 100%; margin: 0; background: #05070d; }
 #note { position: fixed; left: 50%; bottom: 28px; translate: -50% 0; z-index: 99; max-width: min(520px, 88vw); padding: 14px 18px; border: 1px solid rgb(127 182 255 / .5); border-radius: 12px; background: rgb(8 12 24 / .95); color: #eaf0ff; font: 500 15px/1.5 "JetBrains Mono", monospace; }
-#note[hidden], #app[hidden] { display: none; }
+#note[hidden] { display: none; } #app[hidden] { visibility: hidden; }
 #app { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-rows: 62px 1fr; background: #080d18; } #app iframe { width: 100%; height: 100%; border: 0; }
 #lab { place-self: center start; margin-left: 14px; padding: 9px 16px; border: 1px solid #2f4a7c; border-radius: 10px; background: #14213d; color: #eaf0ff; font: 600 15px/1.3 "JetBrains Mono", monospace; cursor: pointer; } #lab:hover, #lab:focus-visible { background: #1f3462; outline: 2px solid #7fb6ff; }
 @media (max-width: 500px) { #lab { font-size: 13px; padding: 9px 11px; } }
@@ -40,8 +40,11 @@ const say = (html) => { $('#note').innerHTML = html; $('#note').hidden = false; 
 const frameOf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => still ? held.push(f) : frameOf(f);
 const rest = (on) => { still = on; if (!on) held.splice(0).forEach((f) => frameOf(f)); };
 const send = () => window.postMessage({ type: 'streamlit:render', args: { data, height: innerHeight } }, '*');
+// the app starts in the background once the laboratory is drawn, so that Python has a head start
+const start = (title) => { frame = Object.assign(document.createElement('iframe'), { title: 'NeuroScope', src: 'app/index.html#' + encodeURIComponent(title), allow: 'fullscreen; clipboard-write' }); box.append(frame); };
+if (innerWidth >= 700) setTimeout(() => { if (!frame) start('Dashboard'); }, 4000);
 function open(title) {
-  if (!frame) { frame = Object.assign(document.createElement('iframe'), { title: 'NeuroScope', src: 'app/index.html#' + encodeURIComponent(title), allow: 'fullscreen; clipboard-write' }); box.append(frame); } else frame.contentWindow.openPage?.(title);
+  if (!frame) start(title); else if (frame.contentWindow.openPage) frame.contentWindow.openPage(title); else { frame.remove(); start(title); }
   box.hidden = false; rest(true); frame.focus();
 }
 $('#lab').onclick = () => { box.hidden = true; document.querySelectorAll('.veil').forEach((v) => { v.hidden = true; }); rest(false); window.dispatchEvent(new Event('ns-back')); };

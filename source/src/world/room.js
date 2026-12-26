@@ -13,14 +13,23 @@ import { makeNovel } from './novel.js';
 export const SCREEN = { w: 5.6, h: 3.15, at: new THREE.Vector3(0, 5.35, -0.9) };
 const BLACK = '#fff4f9', COAL = '#fff8fb', GREY = '#e6cbe6', PASTEL = ['#ffb4d8', '#c6b6ff', '#a9dcff', '#b4efd4'];
 
-// The room was drawn in pastels. This turns every pastel into a vivid pink, magenta or violet.
+// The room was drawn in pastels, and is repainted in two parts. The desk set-up is a warm,
+// lively dusty pink. Everything around it is black and blue, so that the desk stands out.
 // Dark colours, gold and wood stay as they are.
 const hsl = { h: 0, s: 0, l: 0 };
-export function vivid(c) {
+const family = (h) => h > 90 && h < 180 ? 0 : h >= 180 && h < 238 ? 1 : h >= 238 && h < 308 ? 2 : h > 18 && h <= 90 ? 3 : 4; // mint, sky, violet, butter, pink
+const DUSTY = ['#dc86ac', '#e58fb3', '#cf7ba6', '#f0b3ca', '#e96fa3'], NIGHT = ['#17265a', '#2350c4', '#203184', '#12182f', '#3a6be6'], GLOW = ['#38b6ff', '#3d8bff', '#5a7dff', '#7cc4ff', '#ff79b0'];
+export function vivid(c, mat) {
   c.getHSL(hsl, THREE.SRGBColorSpace); const { s, l } = hsl, h = hsl.h * 360; if (l < 0.74 || (h > 30 && h < 90 && l < 0.8)) return c;
-  if (l > 0.955 || s < 0.12) return c.set('#ffe1ef'); // whites
-  const [hue, sat, dark] = h > 90 && h < 180 ? [327, 1, 0.17] : h >= 180 && h < 238 ? [288, 0.95, 0.13] : h >= 238 && h < 308 ? [306, 0.95, 0.15] : h > 18 && h <= 90 ? [334, 1, 0.15] : [331, 1, 0.2];
-  return c.setHSL(hue / 360, Math.min(sat, s + 0.35), l - dark, THREE.SRGBColorSpace);
+  if (l > 0.955 || s < 0.12) return c.set('#f6d3e0'); // whites
+  return c.set(mat === 'lamp' ? '#ff8fbd' : DUSTY[family(h)]);
+}
+export function cool(c, mat) {
+  c.getHSL(hsl, THREE.SRGBColorSpace); const { s, l } = hsl, h = hsl.h * 360; if (l < 0.7 || (h > 30 && h < 90 && l < 0.8)) return c;
+  if (mat === 'lamp') return c.set(GLOW[family(h)]);
+  if (l > 0.955 || s < 0.12) return c.set('#171d31'); // whites
+  if (s < 0.45 && l < 0.9) return c.set('#33416b'); // metal
+  return c.set(NIGHT[family(h)]);
 }
 
 export function paint(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
@@ -34,7 +43,7 @@ function city(x, w, h, day) { // the view from the window, at dusk or by day
 // A soft patch of coloured light on a wall. Much cheaper than a real lamp.
 const halo = paint(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(255,255,255,${(1 - i / 8) ** 2.2})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
 const washes = [];
-function wash(scene, color, w, h, [x, y, z], ry = 0, power = 0.5, rx = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: halo, color: vivid(new THREE.Color(color)).multiplyScalar(power * 0.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); scene.add(m); washes.push([m.material, m.material.color.clone()]); return m; }
+function wash(scene, color, w, h, [x, y, z], ry = 0, power = 0.5, rx = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: halo, color: cool(new THREE.Color(color), 'lamp').multiplyScalar(power * 0.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); scene.add(m); washes.push([m.material, m.material.color.clone()]); return m; }
 
 const picture = (kind) => paint(512, 640, (x, w, h) => { // three prints for the back wall
   const r = rng(kind * 7 + 3), g = x.createLinearGradient(0, 0, w * 0.4, h); [['#d3c4ff', '#f3cdf0', '#ffdfe4'], ['#fdf0d2', '#d2f2e2', '#b2dcf5'], ['#ffdbe8', '#e6d0ff', '#bcd8ff']][kind].forEach((c, i) => g.addColorStop(i / 2, c)); x.fillStyle = g; x.fillRect(0, 0, w, h);
@@ -145,17 +154,17 @@ function furnish(scene, k, hot) {
 }
 
 export function makeRoom(screenTexture, plots) {
-  tone.map = vivid; try { return build(screenTexture, plots); } finally { tone.map = null; }
+  tone.map = cool; try { return build(screenTexture, plots); } finally { tone.map = null; }
 }
 
 function build(screenTexture, plots) {
-  const scene = new THREE.Scene(); scene.background = new THREE.Color('#ffc4e2');
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#0b1022');
   const hits = [], hot = (mesh, act) => { mesh.traverse((m) => { m.userData.act = act; }); hits.push(mesh); return mesh; }, k = new Kit(), S = SCREEN;
 
   // floor: dark boards with a soft shine
   const boards = (rough) => paint(1024, 1024, (x) => { const r = rng(9); for (let i = 0; i < 8; i++) { let o = -r() * 500; while (o < 1024) { const L = 380 + r() * 300, v = rough ? 120 + r() * 60 : 96 + r() * 26; x.fillStyle = rough ? `rgb(${v},${v},${v})` : `rgb(${v * 2.08},${v * 1.98},${v * 1.86})`; x.fillRect(o, i * 128, L, 128); for (let j = 0; j < 70; j++) { x.fillStyle = `rgba(${rough ? '255,255,255' : '255,225,190'},${r() * (rough ? 0.12 : 0.05)})`; x.fillRect(o + r() * L * 0.7, i * 128 + r() * 126, 60 + r() * 220, 1); } x.fillStyle = 'rgba(176,156,150,.5)'; x.fillRect(o, i * 128, 3, 128); o += L; } x.fillStyle = 'rgba(176,156,150,.5)'; x.fillRect(0, i * 128, 1024, 3); } }, !rough);
   const fm = boards(false), fr = boards(true); for (const t of [fm, fr]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); }
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(33, 29), new THREE.MeshStandardMaterial({ map: fm, color: '#ffc9e2', roughnessMap: fr, roughness: 0.75, metalness: 0.1, bumpMap: fr, bumpScale: 0.6 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0.75, 0, 10.7); floor.receiveShadow = true; scene.add(floor);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(33, 29), new THREE.MeshStandardMaterial({ map: fm, color: '#3c4a78', roughnessMap: fr, roughness: 0.75, metalness: 0.1, bumpMap: fr, bumpScale: 0.6 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0.75, 0, 10.7); floor.receiveShadow = true; scene.add(floor);
   // walls: plaster, with a slatted panel behind the desk
   k.box(24, 14, 0.4, '#e3d9fa', 6.5, 0, -3.6, { round: 0, mat: 'matte' }); k.box(6, 3.1, 0.4, '#e3d9fa', -8.5, 0, -3.6, { round: 0, mat: 'matte' }); k.box(6, 2.6, 0.4, '#e3d9fa', -8.5, 11.5, -3.6, { round: 0, mat: 'matte' }); k.box(4.6, 14, 0.4, '#e3d9fa', -13.7, 0, -3.6, { round: 0, mat: 'matte' });
   for (let i = 0; i < 46; i++) k.box(0.2, 14, 0.2, ['#dccffa', '#d0dcfb', '#e6dcfc'][i % 3], -5.05 + i * 0.3, 0, -3.2, { round: 0, mat: 'matte' }); k.box(14.2, 14, 0.06, '#c9b2e2', 1.6, 0, -3.36, { round: 0, mat: 'matte' });
@@ -163,9 +172,10 @@ function build(screenTexture, plots) {
 
   // window
   const wx = -8.4; for (const x of [-11.35, -5.5]) k.box(0.26, 8.6, 0.5, BLACK, x, 3.05, -3.35, { mat: 'metal' }); for (const y of [3, 11.5]) k.box(6.1, 0.22, 0.6, BLACK, wx, y, -3.3, { mat: 'metal' }); k.box(0.1, 8.4, 0.2, BLACK, wx, 3.1, -3.45, { mat: 'metal' }); k.box(6.2, 0.14, 0.9, COAL, wx, 2.95, -3.1);
-  const view = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 10), new THREE.MeshBasicMaterial({ map: paint(700, 820, city), color: new THREE.Color(0.95, 0.95, 1.05) })); view.position.set(wx, 7.2, -5.6); scene.add(view); const noon = new THREE.Mesh(view.geometry, new THREE.MeshBasicMaterial({ map: paint(700, 820, (x, w, h) => city(x, w, h, true)), transparent: true, opacity: 0 })); noon.position.set(wx, 7.2, -5.55); scene.add(noon); const night2 = new THREE.Mesh(view.geometry, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: paint(700, 820, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h * 0.8); g.addColorStop(0, 'rgba(12,16,58,1)'); g.addColorStop(0.6, 'rgba(30,34,96,.85)'); g.addColorStop(1, 'rgba(40,40,110,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); const r = rng(8); for (let i = 0; i < 130; i++) { x.fillStyle = `rgba(235,240,255,${0.3 + r() * 0.7})`; const q = 1 + r() * 2.4; x.fillRect(r() * w, r() * h * 0.42, q, q); } x.fillStyle = '#fff6d8'; x.beginPath(); x.arc(w * 0.7, h * 0.17, 40, 0, 7); x.fill(); x.fillStyle = 'rgba(14,18,62,1)'; x.beginPath(); x.arc(w * 0.7 + 18, h * 0.17 - 10, 35, 0, 7); x.fill(); }) })); night2.position.set(wx, 7.2, -5.5); scene.add(night2); const pane = new THREE.Mesh(new THREE.PlaneGeometry(5.7, 8.4), new THREE.MeshBasicMaterial({ color: '#ff9fd1', transparent: true, opacity: 0.05, depthWrite: false })); pane.position.set(wx, 7.3, -3.5); scene.add(pane);
+  const view = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 10), new THREE.MeshBasicMaterial({ map: paint(700, 820, city), color: new THREE.Color(0.95, 0.95, 1.05) })); view.position.set(wx, 7.2, -5.6); scene.add(view); const noon = new THREE.Mesh(view.geometry, new THREE.MeshBasicMaterial({ map: paint(700, 820, (x, w, h) => city(x, w, h, true)), transparent: true, opacity: 0 })); noon.position.set(wx, 7.2, -5.55); scene.add(noon); const night2 = new THREE.Mesh(view.geometry, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: paint(700, 820, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h * 0.8); g.addColorStop(0, 'rgba(12,16,58,1)'); g.addColorStop(0.6, 'rgba(30,34,96,.85)'); g.addColorStop(1, 'rgba(40,40,110,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); const r = rng(8); for (let i = 0; i < 130; i++) { x.fillStyle = `rgba(235,240,255,${0.3 + r() * 0.7})`; const q = 1 + r() * 2.4; x.fillRect(r() * w, r() * h * 0.42, q, q); } x.fillStyle = '#fff6d8'; x.beginPath(); x.arc(w * 0.7, h * 0.17, 40, 0, 7); x.fill(); x.fillStyle = 'rgba(14,18,62,1)'; x.beginPath(); x.arc(w * 0.7 + 18, h * 0.17 - 10, 35, 0, 7); x.fill(); }) })); night2.position.set(wx, 7.2, -5.5); scene.add(night2); const pane = new THREE.Mesh(new THREE.PlaneGeometry(5.7, 8.4), new THREE.MeshBasicMaterial({ color: '#9fc4ff', transparent: true, opacity: 0.05, depthWrite: false })); pane.position.set(wx, 7.3, -3.5); scene.add(pane);
 
   // desk
+  tone.map = vivid;
   k.box(13, 0.2, 4.3, '#fffaf4', 0.4, 2.98, -0.75, { round: 0.06, mat: 'gloss' }); k.box(12.8, 0.05, 0.05, '#ffb0d4', 0.4, 2.92, 1.34, { mat: 'lamp', round: 0 }); for (const x of [-5.6, 6.4]) { k.box(0.18, 2.9, 0.5, BLACK, x, 0.08, -0.75, { mat: 'metal' }); k.box(0.2, 0.12, 3.4, BLACK, x, 0, -0.75, { mat: 'metal' }); k.box(0.2, 0.14, 3.6, BLACK, x, 2.84, -0.75, { mat: 'metal' }); } k.box(11.8, 0.4, 0.08, BLACK, 0.4, 2.2, -2, { mat: 'metal' });
   // monitor
   k.box(S.w + 0.12, S.h + 0.16, 0.12, BLACK, 0, S.at.y - S.h / 2 - 0.1, S.at.z - 0.08, { round: 0.04 }); k.box(S.w - 1.2, S.h - 1, 0.3, COAL, 0, S.at.y - S.h / 2 + 0.4, S.at.z - 0.28, { round: 0.12 }); k.box(0.34, 1.5, 0.16, GREY, 0, 3.18, -1.32, { mat: 'metal' }); k.box(2.5, 0.06, 1.35, GREY, 0, 3.18, -1.1, { mat: 'metal', round: 0.025 }); k.ball(0.022, '#ffb4d8', S.w / 2 - 0.14, S.at.y - S.h / 2 - 0.06, S.at.z - 0.01, { mat: 'lamp', seg: 8 });
@@ -191,7 +201,7 @@ function build(screenTexture, plots) {
   [[0, 0], [1, 0], [2, 0], [0.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, -1], [3, 0]].forEach(([a, b]) => { const x = -4.15 + a * 0.98, y = 9.05 + b * 0.85; k.cyl(0.55, 0.55, 0.07, '#fce0ee', x, y - 0.035, -3.03, { r: [Math.PI / 2, 0, 0], seg: 6 }); });
   // shelf with a model of every project
   fine.value = 0.45; const models = plots.filter((p) => !['cv', 'contact'].includes(p.id)).slice(0, 5), gap = 1.78, w = Math.max(5, models.length * gap + 0.3), sx = 4.25; k.box(w, 0.12, 1.7, BLACK, sx, 8.35, -2.3, { mat: 'gloss' }); k.box(w - 0.2, 0.03, 0.03, '#ffc6e0', sx, 8.32, -1.5, { mat: 'lamp', round: 0 });
-  models.forEach((p, i) => { const b = makeBuilding(p); b.update?.(3); b.group.scale.setScalar(0.143); b.group.position.set(sx + (i - (models.length - 1) / 2) * gap, 8.47, -2.2); b.group.rotation.y = -0.14; scene.add(hot(b.group, p.id)); }); fine.value = 1;
+  tone.map = null; models.forEach((p, i) => { const b = makeBuilding(p); b.update?.(3); b.group.scale.setScalar(0.143); b.group.position.set(sx + (i - (models.length - 1) / 2) * gap, 8.47, -2.2); b.group.rotation.y = -0.14; scene.add(hot(b.group, p.id)); }); fine.value = 1; tone.map = vivid;
 
   // photos on two strings, where the wall is free
   const album = makeAlbum(scene, hot, k);
@@ -200,7 +210,7 @@ function build(screenTexture, plots) {
   const ch = new Kit(); ch.box(2.3, 0.34, 2.2, '#fffaf4', 0, 2, 0, { round: 0.16 }); ch.box(0.36, 0.42, 2, '#d2f0e4', 1.05, 2, 0, { round: 0.16 }); ch.box(0.36, 0.42, 2, '#d2f0e4', -1.05, 2, 0, { round: 0.16 }); ch.box(1.9, 3.1, 0.34, '#fffaf4', 0, 2.5, 1.1, { round: 0.17, r: [0.12, 0, 0] }); for (const s of [-1, 1]) { ch.box(0.36, 2.2, 0.5, '#fffaf4', s * 0.92, 2.5, 1.02, { round: 0.16, r: [0.12, 0, 0] }); ch.box(0.24, 0.12, 1.1, BLACK, s * 1.35, 3.15, 0.1, { round: 0.06 }); ch.cyl(0.06, 0.06, 0.95, GREY, s * 1.35, 2.2, 0.2, { mat: 'metal' }); } ch.box(1.1, 0.5, 0.26, '#ffb0d4', 0, 4.85, 1.3, { round: 0.13, r: [0.12, 0, 0] }); ch.cyl(0.1, 0.13, 1.5, GREY, 0, 0.5, 0, { mat: 'metal' });
   for (let i = 0; i < 5; i++) { const a = i * 1.257; ch.tube([[0, 0.55, 0], [Math.cos(a) * 0.6, 0.48, Math.sin(a) * 0.6], [Math.cos(a) * 1.25, 0.3, Math.sin(a) * 1.25]], 0.1, GREY, { mat: 'metal', end: 0.06 }); ch.ball(0.15, BLACK, Math.cos(a) * 1.25, 0.15, Math.sin(a) * 1.25); } const chair = ch.build(); chair.position.set(6.9, 0, 3.4); chair.rotation.y = 0.85; scene.add(hot(chair, 'desk')); let seated = 0;
 
-  const more = furnish(scene, k, hot);
+  tone.map = cool; const more = furnish(scene, k, hot); tone.map = vivid;
   scene.add(k.build());
 
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(S.w, S.h), new THREE.MeshBasicMaterial({ map: screenTexture })); glass.position.copy(S.at); scene.add(hot(glass, 'enter')); const desktop = makeDesktop(scene, hot, glass, S); more.spots.desk = { stand: [1.5, 7.5], from: new THREE.Vector3(0, 6.05, 5.7), to: new THREE.Vector3(0, 4.72, -0.9) };
@@ -212,7 +222,7 @@ function build(screenTexture, plots) {
   const key2 = new THREE.SpotLight('#fff3ee', 95, 26, 0.75, 0.9, 1.8); key2.position.set(-3.5, 13.5, 7.5); key2.target.position.set(1, 3.4, -1); key2.castShadow = true; key2.shadow.mapSize.set(1024, 1024); key2.shadow.bias = -0.0006; key2.shadow.normalBias = 0.02; key2.shadow.radius = 5; scene.add(key2, key2.target);
   for (const [c, i, x, y, z, d] of [['#fff4e8', 15, -11, 8.5, 9, 19], ['#f2f8ff', 18, 12.5, 8.5, 8, 18], ['#fff8ee', 24, 1, 8.5, 18.5, 18]]) { const l = new THREE.PointLight(c, i, d, 1.7); l.position.set(x, y, z); scene.add(l); bulbs.push([l, i]); }
   // n: 0 is day, 1 is night
-  const dayC = [new THREE.Color('#ffffff'), new THREE.Color('#fff6ea')], nightC = [new THREE.Color('#ffa6dc'), new THREE.Color('#9a5cb8')], back = [new THREE.Color('#dff1fb'), new THREE.Color('#1c1a3a')], NEON = ['#ff7ac0', '#d08aff', '#ff8fd0'].map((c) => new THREE.Color(c));
+  const dayC = [new THREE.Color('#ffffff'), new THREE.Color('#fff6ea')], nightC = [new THREE.Color('#8fb0ff'), new THREE.Color('#4a5cc0')], back = [new THREE.Color('#dff1fb'), new THREE.Color('#1c1a3a')], NEON = ['#5a9bff', '#7a86ff', '#4aa8ff'].map((c) => new THREE.Color(c));
   function light(n) { hemi.color.copy(dayC[0]).lerp(nightC[0], n); hemi.groundColor.copy(dayC[1]).lerp(nightC[1], n); hemi.intensity = 1.75 - n * 1.3; key2.intensity = 60 - n * 48; bulbs.forEach(([l, i], j) => { l.intensity = i * (0.7 + n * 0.6); l.color.set(['#fff4e8', '#f2f8ff', '#fff8ee'][j]).lerp(NEON[j], n); }); for (const [m, c] of washes) m.color.copy(c).multiplyScalar(0.35 + n * 1.5); scene.environmentIntensity = 0.2 - n * 0.14; album.dim(n); view.material.color.setScalar(1 - n * 0.62); night2.visible = n > 0; night2.material.opacity = n; noon.material.opacity = 1 - n; noon.visible = n < 1; beam.material.color.set('#fff0c4').multiplyScalar((1 - n) * 0.32); scene.background.copy(back[0]).lerp(back[1], n); }
 
   // she rolls the chair to the desk when she sits down
