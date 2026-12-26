@@ -39,6 +39,9 @@ const link = (title) => links().find((a) => a.textContent.trim().endsWith(title)
 const tuck = () => { if (innerWidth < 800) setTimeout(() => live('[data-testid="stSidebarCollapseButton"] button')?.click(), 250); }; // on a phone the menu would cover the page
 window.openPage = (title) => {
   still(title); if (!ready) { wanted = title; return; }
+  go(title);
+};
+const go = (title) => {
   const press = () => { const a = link(title); if (a && a.getAttribute('aria-current') !== 'page') a.click(); if (a) tuck(); return !!a; };
   if (press()) return; // on a phone the menu has to come out first
   live('[data-testid="stExpandSidebarButton"]')?.click(); let n = 0; const t = setInterval(() => { if (press() || ++n > 20) clearInterval(t); }, 100);
@@ -62,10 +65,11 @@ const hide = () => { shown = null; $('#still').hidden = true; $('#still').replac
 const fit = () => document.querySelectorAll('#still [data-w]').forEach((c) => { c.style.zoom = 1; const w = c.parentElement.clientWidth; if (w) c.style.zoom = w / c.dataset.w; });
 addEventListener('resize', fit);
 function swap(title) {
-  let calm = 0; const t = setInterval(() => {
+  let calm = 0, lost = 0; const t = setInterval(() => {
     if (shown !== title) { clearInterval(t); return; }
     const here1 = live('[data-testid="stSidebarNavLink"][aria-current="page"]')?.textContent.trim().endsWith(title);
     const whole = document.querySelectorAll('#root .js-plotly-plot .main-svg').length >= document.querySelectorAll('#still .js-plotly-plot .main-svg').length;
+    if (ready && !here1 && !running() && ++lost % 10 === 0) go(title); // a press while the first page was still loading is lost
     calm = ready && here1 && whole && !running() ? calm + 1 : 0; if (calm < 5) return;
     clearInterval(t); seen.add(title); const top = main($('#still'), 'data-still')?.scrollTop ?? 0, now = live('[data-testid="stMain"]'); if (now) now.scrollTop = top;
     const again = press1; hide(); again?.();
